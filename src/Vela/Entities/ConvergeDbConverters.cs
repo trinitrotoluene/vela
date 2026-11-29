@@ -289,6 +289,12 @@ public static class ConvergeDbConverters
         ShardTreasury = e.ShardTreasury,
     };
 
+    public static ConvergeSignedInPlayerState ToConverge(BitcraftSignedInPlayerState e, string module) => new()
+    {
+        EntityId = NumericId(e.Id),
+        Module = module,
+    };
+
     public static ConvergeUsernameState ToConverge(BitcraftUsernameState e, string module) => new()
     {
         EntityId = NumericId(e.Id),
