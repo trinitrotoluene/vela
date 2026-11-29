@@ -249,6 +249,8 @@ ON p.entity_id = s.entity_id
       "SELECT * FROM deployable_state_v2",
       // Who belongs to which claim: a row per membership. Small next to the large per-region tables, so read whole.
       "SELECT * FROM claim_member_state",
+      // Only the players signed in to the region right now, so small, and read whole.
+      "SELECT * FROM signed_in_player_state",
       // Event tables
       "SELECT * FROM market_trade_event",
       "SELECT * FROM barter_stall_inventory_event",

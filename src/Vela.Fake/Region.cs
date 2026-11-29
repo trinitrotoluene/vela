@@ -48,6 +48,7 @@ public sealed class Region
     private readonly Table<ConvergeEquipmentPresetState> _presets = new();
     private readonly Table<ConvergeDeployableState> _deployables = new();
     private readonly Table<ConvergeClaimMemberState> _claimMembers = new();
+    private readonly Table<ConvergeSignedInPlayerState> _signedIn = new();
     private readonly ITable[] _tables;
 
     // Players, claims and buildings are never removed, so other rows can point at them.
@@ -73,6 +74,7 @@ public sealed class Region
             _users, _usernames, _locations, _crafts, _publicCrafts, _chat, _actionLog, _auctions,
             _closedListings, _inventories, _stalls, _orders, _dimensions, _networks, _housing,
             _marketTrades, _stallEvents, _equipment, _presets, _deployables, _claimMembers,
+            _signedIn,
         ];
     }
 
@@ -175,6 +177,8 @@ public sealed class Region
             BitConverter.TryWriteBytes(identity, p);
             _users.Set(p, new ConvergeUserState { EntityId = identity, Module = _module, UserEntityId = p, CanSignIn = true });
             _usernames.Set(p, new ConvergeUsernameState { EntityId = EntityId.FromULong(p), Module = _module, Username = $"player{_n}_{i}" });
+            // Half the players are signed in.
+            if (i % 2 == 0) _signedIn.Set(p, new ConvergeSignedInPlayerState { EntityId = EntityId.FromULong(p), Module = _module });
             _locations.Set(p, Location(p, Coord(), Coord()));
             _equipment.Set(p, new ConvergeEquipmentState { EntityId = EntityId.FromULong(p), Module = _module, Slots = EquipmentSlots() });
             // Up to three presets, the first active; each holds its own gear.
@@ -520,6 +524,14 @@ public sealed class Region
                 // Players change gear now and then.
                 key = Pick(_players);
                 await _equipment.PutAsync(w, key, _equipment[key] with { Slots = EquipmentSlots() });
+                break;
+            }
+            case < 89:
+            {
+                // Players sign in and out; a row exists only while signed in.
+                key = Pick(_players);
+                if (_signedIn.Contains(key)) await _signedIn.RemoveAsync(w, key);
+                else await _signedIn.PutAsync(w, key, new ConvergeSignedInPlayerState { EntityId = EntityId.FromULong(key), Module = _module });
                 break;
             }
             case < 92:
