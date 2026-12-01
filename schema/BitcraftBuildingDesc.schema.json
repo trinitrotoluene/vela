@@ -25,6 +25,9 @@
         ]
       }
     },
+    "IconAssetName": {
+      "type": "string"
+    },
     "Id": {
       "type": "string"
     },
@@ -36,6 +39,7 @@
     "Name",
     "Description",
     "Functions",
+    "IconAssetName",
     "Id"
   ]
 }

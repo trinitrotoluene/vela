@@ -58,6 +58,9 @@
     "HasCompendiumEntry": {
       "type": "boolean"
     },
+    "IconAssetName": {
+      "type": "string"
+    },
     "Id": {
       "type": "string"
     },
@@ -75,6 +78,7 @@
     "OnDestroyYield",
     "OnDestroyYieldResourceId",
     "HasCompendiumEntry",
+    "IconAssetName",
     "Id"
   ]
 }

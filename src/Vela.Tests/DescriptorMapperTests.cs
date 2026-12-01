@@ -118,6 +118,7 @@ public class DescriptorMapperTests
             Tag = "Tree",
             Rarity = Rarity.Common,
             OnDestroyYield = [new SdkItemStack { ItemId = 1010001, Quantity = 1, ItemType = ItemType.Cargo }],
+            IconAssetName = "GeneratedIcons/Other/Resources/RoughTree",
         };
 
         var mapped = new ResourceDescMapper().Map(row);
@@ -125,10 +126,11 @@ public class DescriptorMapperTests
         Assert.Equal(BitcraftItemType.Cargo, Assert.Single(mapped.OnDestroyYield).ItemType);
         Assert.Equal(BitcraftItemRarity.Common, mapped.Rarity);
         Assert.Equal("Tree", mapped.Tag);
+        Assert.Equal("GeneratedIcons/Other/Resources/RoughTree", mapped.IconAssetName);
     }
 
     [Fact]
-    public void BuildingDesc_KeepsFunctions()
+    public void BuildingDesc_KeepsFunctionsAndIcon()
     {
         var row = new BuildingDesc
         {
@@ -136,12 +138,15 @@ public class DescriptorMapperTests
             Name = "Workbench",
             Description = "",
             Functions = [new BuildingFunction { FunctionType = 5, Level = 2, AllowedItemIdPerSlot = [] }],
+            IconAssetName = "GeneratedIcons/Other/Buildings/Workbench",
         };
 
-        var function = Assert.Single(new BuildingDescMapper().Map(row).Functions);
+        var mapped = new BuildingDescMapper().Map(row);
+        var function = Assert.Single(mapped.Functions);
 
         Assert.Equal(5, function.FunctionType);
         Assert.Equal(2, function.Level);
+        Assert.Equal("GeneratedIcons/Other/Buildings/Workbench", mapped.IconAssetName);
     }
 
     [Fact]

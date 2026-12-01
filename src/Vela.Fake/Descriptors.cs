@@ -41,7 +41,7 @@ public static class Descriptors
             (typeof(BitcraftCargoItem), Enumerable.Range(1, Items).Select(i => new BitcraftCargoItem(
                 $"{i}", $"Cargo {i}", "", rng.Next(100, 6000), i % 10 + 1, (BitcraftItemRarity)(i % 7), "", false, false, "")).ToArray()),
             (typeof(BitcraftBuildingDesc), Enumerable.Range(1, BuildingDescs).Select(i => new BitcraftBuildingDesc(
-                $"{i}", i == BuildingDescs ? "Town Hall" : $"Building {i}", "", [new(i % 20 + 1, 1)])).ToArray()),
+                $"{i}", i == BuildingDescs ? "Town Hall" : $"Building {i}", "", [new(i % 20 + 1, 1)], "")).ToArray()),
             (typeof(BitcraftRecipe), Enumerable.Range(1, CraftRecipes).Select(i => Recipe(
                     i, "Craft {0}", [Stack(rng, BitcraftItemType.Item, rng.Next(1, 20))], [Stack(rng, BitcraftItemType.Item, rng.Next(1, 5))]))
                 // Unpack recipes turn one cargo into items.

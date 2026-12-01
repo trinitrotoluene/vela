@@ -14,7 +14,8 @@ namespace Vela.Mappers
         Functions: [.. entity.Functions.Select(x => new BitcraftBuildingFunction(
           FunctionType: x.FunctionType,
           Level: x.Level
-        ))]
+        ))],
+        IconAssetName: entity.IconAssetName
       );
   }
 }
