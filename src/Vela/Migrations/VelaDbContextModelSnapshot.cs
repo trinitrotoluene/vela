@@ -702,6 +702,10 @@ namespace Vela.Migrations
                         .HasColumnType("text")
                         .HasColumnName("icon_asset_name");
 
+                    b.Property<bool>("IgnoreDamage")
+                        .HasColumnType("boolean")
+                        .HasColumnName("ignore_damage");
+
                     b.Property<int>("MaxHealth")
                         .HasColumnType("integer")
                         .HasColumnName("max_health");

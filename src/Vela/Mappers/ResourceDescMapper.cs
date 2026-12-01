@@ -18,7 +18,8 @@ namespace Vela.Mappers
         OnDestroyYield: [.. entity.OnDestroyYield.Select(x => new ItemStack(ItemId: x.ItemId.ToString(), Quantity: x.Quantity, ItemType: (BitcraftItemType)x.ItemType))],
         OnDestroyYieldResourceId: entity.OnDestroyYieldResourceId,
         HasCompendiumEntry: entity.CompendiumEntry,
-        IconAssetName: entity.IconAssetName
+        IconAssetName: entity.IconAssetName,
+        IgnoreDamage: entity.IgnoreDamage
       );
   }
 }
