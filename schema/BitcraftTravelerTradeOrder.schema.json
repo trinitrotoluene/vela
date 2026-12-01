@@ -1,0 +1,115 @@
+{
+  "type": "object",
+  "properties": {
+    "Traveler": {
+      "enum": [
+        "none",
+        "rumbagh",
+        "svim",
+        "heimlich",
+        "twins",
+        "brico",
+        "tamer",
+        "slayer"
+      ]
+    },
+    "OfferItems": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ItemId": {
+            "type": "string"
+          },
+          "Quantity": {
+            "type": "integer"
+          },
+          "ItemType": {
+            "enum": [
+              "item",
+              "cargo"
+            ]
+          }
+        },
+        "required": [
+          "ItemId",
+          "Quantity",
+          "ItemType"
+        ]
+      }
+    },
+    "OfferCargoIds": {
+      "type": "array",
+      "items": {
+        "type": "integer"
+      }
+    },
+    "RequiredItems": {
+      "type": "array",
+      "items": {
+        "$ref": "#/properties/OfferItems/items"
+      }
+    },
+    "RequiredCargoIds": {
+      "type": "array",
+      "items": {
+        "type": "integer"
+      }
+    },
+    "LevelRequirements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "SkillId": {
+            "type": "integer"
+          },
+          "Level": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "SkillId",
+          "Level"
+        ]
+      }
+    },
+    "RequiredKnowledges": {
+      "type": "array",
+      "items": {
+        "type": "integer"
+      }
+    },
+    "BlockingKnowledges": {
+      "type": "array",
+      "items": {
+        "type": "integer"
+      }
+    },
+    "AlwaysOffered": {
+      "type": "boolean"
+    },
+    "StartingStock": {
+      "type": "integer"
+    },
+    "Id": {
+      "type": "string"
+    },
+    "Module": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "Traveler",
+    "OfferItems",
+    "OfferCargoIds",
+    "RequiredItems",
+    "RequiredCargoIds",
+    "LevelRequirements",
+    "RequiredKnowledges",
+    "BlockingKnowledges",
+    "AlwaysOffered",
+    "StartingStock",
+    "Id"
+  ]
+}

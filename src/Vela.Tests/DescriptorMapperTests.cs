@@ -175,7 +175,7 @@ public class DescriptorMapperTests
 
         foreach (var type in new[] { typeof(BitcraftSkillDesc), typeof(BitcraftToolTypeDesc), typeof(BitcraftBuildingTypeDesc), typeof(BitcraftToolDesc),
             typeof(BitcraftExtractionRecipe), typeof(BitcraftSecondaryKnowledgeDesc), typeof(BitcraftResourceDesc),
-            typeof(BitcraftDeployableDesc) })
+            typeof(BitcraftDeployableDesc), typeof(BitcraftItemConversionRecipe), typeof(BitcraftTravelerTradeOrder) })
         {
             Assert.Contains(type, BitcraftEventBase.PostgresTypes);
             Assert.NotNull(db.Model.FindEntityType(type));

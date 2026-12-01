@@ -190,6 +190,8 @@ public class EventGatewayService : BackgroundService
       "SELECT * FROM tool_desc",
       "SELECT * FROM building_type_desc",
       "SELECT * FROM extraction_recipe_desc",
+      "SELECT * FROM item_conversion_recipe_desc",
+      "SELECT * FROM traveler_trade_order_desc",
       "SELECT * FROM secondary_knowledge_desc",
       "SELECT * FROM resource_desc",
       "SELECT * FROM deployable_desc",

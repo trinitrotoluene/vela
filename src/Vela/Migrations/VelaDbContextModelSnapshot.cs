@@ -290,6 +290,61 @@ namespace Vela.Migrations
                     b.ToTable("bitcraft_item", (string)null);
                 });
 
+            modelBuilder.Entity("Vela.Events.BitcraftItemConversionRecipe", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("text")
+                        .HasColumnName("id");
+
+                    b.Property<bool>("AllowUseHands")
+                        .HasColumnType("boolean")
+                        .HasColumnName("allow_use_hands");
+
+                    b.Property<string>("InputItems")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("input_items");
+
+                    b.Property<int>("LocationContext")
+                        .HasColumnType("integer")
+                        .HasColumnName("location_context");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("name");
+
+                    b.Property<string>("OutputItem")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("output_item");
+
+                    b.Property<int>("RequiredEquipmentId")
+                        .HasColumnType("integer")
+                        .HasColumnName("required_equipment_id");
+
+                    b.Property<int>("RequiredEquipmentTier")
+                        .HasColumnType("integer")
+                        .HasColumnName("required_equipment_tier");
+
+                    b.Property<long>("StaminaCost")
+                        .HasColumnType("bigint")
+                        .HasColumnName("stamina_cost");
+
+                    b.Property<string>("StringContext")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("string_context");
+
+                    b.Property<long>("TimeCost")
+                        .HasColumnType("bigint")
+                        .HasColumnName("time_cost");
+
+                    b.HasKey("Id")
+                        .HasName("pk_bitcraft_item_conversion_recipe");
+
+                    b.ToTable("bitcraft_item_conversion_recipe", (string)null);
+                });
+
             modelBuilder.Entity("Vela.Events.BitcraftItemList", b =>
                 {
                     b.Property<string>("Id")
@@ -597,6 +652,66 @@ namespace Vela.Migrations
                         .HasName("pk_bitcraft_tool_type_desc");
 
                     b.ToTable("bitcraft_tool_type_desc", (string)null);
+                });
+
+            modelBuilder.Entity("Vela.Events.BitcraftTravelerTradeOrder", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("text")
+                        .HasColumnName("id");
+
+                    b.Property<bool>("AlwaysOffered")
+                        .HasColumnType("boolean")
+                        .HasColumnName("always_offered");
+
+                    b.Property<string>("BlockingKnowledges")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("blocking_knowledges");
+
+                    b.Property<string>("LevelRequirements")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("level_requirements");
+
+                    b.Property<string>("OfferCargoIds")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("offer_cargo_ids");
+
+                    b.Property<string>("OfferItems")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("offer_items");
+
+                    b.Property<string>("RequiredCargoIds")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("required_cargo_ids");
+
+                    b.Property<string>("RequiredItems")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("required_items");
+
+                    b.Property<string>("RequiredKnowledges")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("required_knowledges");
+
+                    b.Property<int>("StartingStock")
+                        .HasColumnType("integer")
+                        .HasColumnName("starting_stock");
+
+                    b.Property<string>("Traveler")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("traveler");
+
+                    b.HasKey("Id")
+                        .HasName("pk_bitcraft_traveler_trade_order");
+
+                    b.ToTable("bitcraft_traveler_trade_order", (string)null);
                 });
 #pragma warning restore 612, 618
         }

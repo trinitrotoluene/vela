@@ -1,0 +1,98 @@
+{
+  "type": "object",
+  "properties": {
+    "Name": {
+      "type": "string"
+    },
+    "StringContext": {
+      "type": "string"
+    },
+    "LocationContext": {
+      "type": "integer"
+    },
+    "TimeCost": {
+      "type": "integer"
+    },
+    "StaminaCost": {
+      "type": "integer"
+    },
+    "InputItems": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ItemId": {
+            "type": "string"
+          },
+          "Quantity": {
+            "type": "integer"
+          },
+          "ItemType": {
+            "enum": [
+              "item",
+              "cargo"
+            ]
+          }
+        },
+        "required": [
+          "ItemId",
+          "Quantity",
+          "ItemType"
+        ]
+      }
+    },
+    "OutputItem": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "ItemId": {
+          "type": "string"
+        },
+        "Quantity": {
+          "type": "integer"
+        },
+        "ItemType": {
+          "enum": [
+            "item",
+            "cargo"
+          ]
+        }
+      },
+      "required": [
+        "ItemId",
+        "Quantity",
+        "ItemType"
+      ]
+    },
+    "RequiredEquipmentId": {
+      "type": "integer"
+    },
+    "RequiredEquipmentTier": {
+      "type": "integer"
+    },
+    "AllowUseHands": {
+      "type": "boolean"
+    },
+    "Id": {
+      "type": "string"
+    },
+    "Module": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "Name",
+    "StringContext",
+    "LocationContext",
+    "TimeCost",
+    "StaminaCost",
+    "InputItems",
+    "OutputItem",
+    "RequiredEquipmentId",
+    "RequiredEquipmentTier",
+    "AllowUseHands",
+    "Id"
+  ]
+}
