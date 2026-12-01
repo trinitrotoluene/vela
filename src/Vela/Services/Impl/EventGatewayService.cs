@@ -195,6 +195,7 @@ public class EventGatewayService : BackgroundService
       "SELECT * FROM secondary_knowledge_desc",
       "SELECT * FROM resource_desc",
       "SELECT * FROM deployable_desc",
+      "SELECT * FROM enemy_desc",
       "SELECT * FROM user_state",
       "SELECT * FROM claim_local_state",
       "SELECT * FROM player_username_state",

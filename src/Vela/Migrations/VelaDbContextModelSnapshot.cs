@@ -171,6 +171,183 @@ namespace Vela.Migrations
                     b.ToTable("bitcraft_deployable_desc", (string)null);
                 });
 
+            modelBuilder.Entity("Vela.Events.BitcraftEnemyDesc", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("text")
+                        .HasColumnName("id");
+
+                    b.Property<int>("Accuracy")
+                        .HasColumnType("integer")
+                        .HasColumnName("accuracy");
+
+                    b.Property<int>("Armor")
+                        .HasColumnType("integer")
+                        .HasColumnName("armor");
+
+                    b.Property<int>("AttackLevel")
+                        .HasColumnType("integer")
+                        .HasColumnName("attack_level");
+
+                    b.Property<float>("AwarenessDestinationThreshold")
+                        .HasColumnType("real")
+                        .HasColumnName("awareness_destination_threshold");
+
+                    b.Property<string>("CombatActionsIds")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("combat_actions_ids");
+
+                    b.Property<float>("CooldownMultiplier")
+                        .HasColumnType("real")
+                        .HasColumnName("cooldown_multiplier");
+
+                    b.Property<int>("DaytimeAggroRange")
+                        .HasColumnType("integer")
+                        .HasColumnName("daytime_aggro_range");
+
+                    b.Property<int>("DaytimeDeaggroRange")
+                        .HasColumnType("integer")
+                        .HasColumnName("daytime_deaggro_range");
+
+                    b.Property<int>("DaytimeDetectRange")
+                        .HasColumnType("integer")
+                        .HasColumnName("daytime_detect_range");
+
+                    b.Property<float>("DeaggroHealthThreshold")
+                        .HasColumnType("real")
+                        .HasColumnName("deaggro_health_threshold");
+
+                    b.Property<int>("DefenseLevel")
+                        .HasColumnType("integer")
+                        .HasColumnName("defense_level");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("description");
+
+                    b.Property<int>("EvadeRange")
+                        .HasColumnType("integer")
+                        .HasColumnName("evade_range");
+
+                    b.Property<int>("Evasion")
+                        .HasColumnType("integer")
+                        .HasColumnName("evasion");
+
+                    b.Property<string>("ExperiencePerDamageDealt")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("experience_per_damage_dealt");
+
+                    b.Property<string>("ExtractedItemStacks")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("extracted_item_stacks");
+
+                    b.Property<float>("HealthRegenQuantity")
+                        .HasColumnType("real")
+                        .HasColumnName("health_regen_quantity");
+
+                    b.Property<bool>("Huntable")
+                        .HasColumnType("boolean")
+                        .HasColumnName("huntable");
+
+                    b.Property<string>("IconAddress")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("icon_address");
+
+                    b.Property<bool>("IgnoreDamage")
+                        .HasColumnType("boolean")
+                        .HasColumnName("ignore_damage");
+
+                    b.Property<float>("MaxAwarenessTickSec")
+                        .HasColumnType("real")
+                        .HasColumnName("max_awareness_tick_sec");
+
+                    b.Property<int>("MaxDamage")
+                        .HasColumnType("integer")
+                        .HasColumnName("max_damage");
+
+                    b.Property<int>("MaxHealth")
+                        .HasColumnType("integer")
+                        .HasColumnName("max_health");
+
+                    b.Property<int>("MaxSpeed")
+                        .HasColumnType("integer")
+                        .HasColumnName("max_speed");
+
+                    b.Property<float>("MinAwarenessTickSec")
+                        .HasColumnType("real")
+                        .HasColumnName("min_awareness_tick_sec");
+
+                    b.Property<int>("MinDamage")
+                        .HasColumnType("integer")
+                        .HasColumnName("min_damage");
+
+                    b.Property<int>("MinSpeed")
+                        .HasColumnType("integer")
+                        .HasColumnName("min_speed");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("name");
+
+                    b.Property<int>("NighttimeAggroRange")
+                        .HasColumnType("integer")
+                        .HasColumnName("nighttime_aggro_range");
+
+                    b.Property<int>("NighttimeDeaggroRange")
+                        .HasColumnType("integer")
+                        .HasColumnName("nighttime_deaggro_range");
+
+                    b.Property<int>("NighttimeDetectRange")
+                        .HasColumnType("integer")
+                        .HasColumnName("nighttime_detect_range");
+
+                    b.Property<int>("PathfindingId")
+                        .HasColumnType("integer")
+                        .HasColumnName("pathfinding_id");
+
+                    b.Property<string>("PrefabAddress")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("prefab_address");
+
+                    b.Property<float>("Radius")
+                        .HasColumnType("real")
+                        .HasColumnName("radius");
+
+                    b.Property<string>("Rarity")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("rarity");
+
+                    b.Property<int>("Strength")
+                        .HasColumnType("integer")
+                        .HasColumnName("strength");
+
+                    b.Property<string>("Tag")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("tag");
+
+                    b.Property<int>("TargetingMatrixId")
+                        .HasColumnType("integer")
+                        .HasColumnName("targeting_matrix_id");
+
+                    b.Property<int>("Tier")
+                        .HasColumnType("integer")
+                        .HasColumnName("tier");
+
+                    b.HasKey("Id")
+                        .HasName("pk_bitcraft_enemy_desc");
+
+                    b.ToTable("bitcraft_enemy_desc", (string)null);
+                });
+
             modelBuilder.Entity("Vela.Events.BitcraftExtractionRecipe", b =>
                 {
                     b.Property<string>("Id")
