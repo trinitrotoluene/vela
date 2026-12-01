@@ -108,6 +108,50 @@ public class DescriptorMapperTests
     }
 
     [Fact]
+    public void EnemyDesc_KeepsDropsAndKeysByEnemyType()
+    {
+        // Sagi Bird as the game ships it (a kill gives the Sagi Bird cargo, id 1, also Hex Coin's item id),
+        // plus an item drop with a chance (as monsters have) and an empty entry, which is skipped.
+        var row = new EnemyDesc
+        {
+            EnemyType = 2,
+            Name = "Sagi Bird",
+            CombatActionsIds = [7],
+            MaxHealth = 100,
+            Radius = 0.5f,
+            DefenseLevel = 1,
+            IconAddress = "GeneratedIcons/Other/Animals/GrassBird",
+            ExtractedItemStacks =
+            [
+                new ProbabilisticItemStack { ItemStack = new SdkItemStack { ItemId = 1, Quantity = 1, ItemType = ItemType.Cargo, Durability = null }, Probability = 1f },
+                new ProbabilisticItemStack { ItemStack = new SdkItemStack { ItemId = 1050001, Quantity = 2, ItemType = ItemType.Item, Durability = 0 }, Probability = 0.1f },
+                new ProbabilisticItemStack { ItemStack = null, Probability = 0.5f },
+            ],
+            ExperiencePerDamageDealt = [new ExperienceStackF32 { SkillId = 9, Quantity = 2.7f }],
+            Tier = 1,
+            Tag = "Huntable Animal",
+            Rarity = Rarity.Common,
+            Huntable = true,
+        };
+
+        var mapped = new EnemyDescMapper().Map(row);
+
+        Assert.Equal("2", mapped.Id);
+        Assert.True(mapped.Huntable);
+        Assert.Equal(BitcraftItemRarity.Common, mapped.Rarity);
+        Assert.Equal([7], mapped.CombatActionsIds);
+        Assert.Equal(2, mapped.ExtractedItemStacks.Length);
+        Assert.Equal(new BitcraftEnemyDrop("1", 1, BitcraftItemType.Cargo, null, 1f), mapped.ExtractedItemStacks[0]);
+        Assert.Equal(new BitcraftEnemyDrop("1050001", 2, BitcraftItemType.Item, 0, 0.1f), mapped.ExtractedItemStacks[1]);
+        Assert.Equal(new BitcraftExperienceStack(9, 2.7f), Assert.Single(mapped.ExperiencePerDamageDealt));
+
+        // Drops read like extraction recipe yields, with the stack's durability added.
+        Assert.Equal(
+            "[{\"ItemId\":\"1\",\"Quantity\":1,\"ItemType\":\"cargo\",\"Durability\":null,\"Probability\":1}]",
+            JsonSerializer.Serialize(mapped.ExtractedItemStacks[..1], JsonOptions));
+    }
+
+    [Fact]
     public void ResourceDesc_KeepsItemTypeOnYield()
     {
         var row = new ResourceDesc
@@ -180,7 +224,7 @@ public class DescriptorMapperTests
 
         foreach (var type in new[] { typeof(BitcraftSkillDesc), typeof(BitcraftToolTypeDesc), typeof(BitcraftBuildingTypeDesc), typeof(BitcraftToolDesc),
             typeof(BitcraftExtractionRecipe), typeof(BitcraftSecondaryKnowledgeDesc), typeof(BitcraftResourceDesc),
-            typeof(BitcraftDeployableDesc), typeof(BitcraftItemConversionRecipe), typeof(BitcraftTravelerTradeOrder) })
+            typeof(BitcraftDeployableDesc), typeof(BitcraftItemConversionRecipe), typeof(BitcraftTravelerTradeOrder), typeof(BitcraftEnemyDesc) })
         {
             Assert.Contains(type, BitcraftEventBase.PostgresTypes);
             Assert.NotNull(db.Model.FindEntityType(type));

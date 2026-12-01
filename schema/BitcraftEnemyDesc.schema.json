@@ -1,0 +1,229 @@
+{
+  "type": "object",
+  "properties": {
+    "Name": {
+      "type": "string"
+    },
+    "PathfindingId": {
+      "type": "integer"
+    },
+    "TargetingMatrixId": {
+      "type": "integer"
+    },
+    "CombatActionsIds": {
+      "type": "array",
+      "items": {
+        "type": "integer"
+      }
+    },
+    "Description": {
+      "type": "string"
+    },
+    "MinSpeed": {
+      "type": "integer"
+    },
+    "MaxSpeed": {
+      "type": "integer"
+    },
+    "Radius": {
+      "type": "number"
+    },
+    "AwarenessDestinationThreshold": {
+      "type": "number"
+    },
+    "MinAwarenessTickSec": {
+      "type": "number"
+    },
+    "MaxAwarenessTickSec": {
+      "type": "number"
+    },
+    "MaxHealth": {
+      "type": "integer"
+    },
+    "IgnoreDamage": {
+      "type": "boolean"
+    },
+    "HealthRegenQuantity": {
+      "type": "number"
+    },
+    "Armor": {
+      "type": "integer"
+    },
+    "Accuracy": {
+      "type": "integer"
+    },
+    "Evasion": {
+      "type": "integer"
+    },
+    "Strength": {
+      "type": "integer"
+    },
+    "MinDamage": {
+      "type": "integer"
+    },
+    "MaxDamage": {
+      "type": "integer"
+    },
+    "CooldownMultiplier": {
+      "type": "number"
+    },
+    "DaytimeDetectRange": {
+      "type": "integer"
+    },
+    "DaytimeAggroRange": {
+      "type": "integer"
+    },
+    "DaytimeDeaggroRange": {
+      "type": "integer"
+    },
+    "NighttimeDetectRange": {
+      "type": "integer"
+    },
+    "NighttimeAggroRange": {
+      "type": "integer"
+    },
+    "NighttimeDeaggroRange": {
+      "type": "integer"
+    },
+    "EvadeRange": {
+      "type": "integer"
+    },
+    "DeaggroHealthThreshold": {
+      "type": "number"
+    },
+    "AttackLevel": {
+      "type": "integer"
+    },
+    "DefenseLevel": {
+      "type": "integer"
+    },
+    "PrefabAddress": {
+      "type": "string"
+    },
+    "IconAddress": {
+      "type": "string"
+    },
+    "ExtractedItemStacks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ItemId": {
+            "type": "string"
+          },
+          "Quantity": {
+            "type": "integer"
+          },
+          "ItemType": {
+            "enum": [
+              "item",
+              "cargo"
+            ]
+          },
+          "Durability": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "Probability": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "ItemId",
+          "Quantity",
+          "ItemType",
+          "Durability",
+          "Probability"
+        ]
+      }
+    },
+    "ExperiencePerDamageDealt": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "SkillId": {
+            "type": "integer"
+          },
+          "Quantity": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "SkillId",
+          "Quantity"
+        ]
+      }
+    },
+    "Tier": {
+      "type": "integer"
+    },
+    "Tag": {
+      "type": "string"
+    },
+    "Rarity": {
+      "enum": [
+        "default",
+        "common",
+        "uncommon",
+        "rare",
+        "epic",
+        "legendary",
+        "mythic"
+      ]
+    },
+    "Huntable": {
+      "type": "boolean"
+    },
+    "Id": {
+      "type": "string"
+    },
+    "Module": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "Name",
+    "PathfindingId",
+    "TargetingMatrixId",
+    "CombatActionsIds",
+    "Description",
+    "MinSpeed",
+    "MaxSpeed",
+    "Radius",
+    "AwarenessDestinationThreshold",
+    "MinAwarenessTickSec",
+    "MaxAwarenessTickSec",
+    "MaxHealth",
+    "IgnoreDamage",
+    "HealthRegenQuantity",
+    "Armor",
+    "Accuracy",
+    "Evasion",
+    "Strength",
+    "MinDamage",
+    "MaxDamage",
+    "CooldownMultiplier",
+    "DaytimeDetectRange",
+    "DaytimeAggroRange",
+    "DaytimeDeaggroRange",
+    "NighttimeDetectRange",
+    "NighttimeAggroRange",
+    "NighttimeDeaggroRange",
+    "EvadeRange",
+    "DeaggroHealthThreshold",
+    "AttackLevel",
+    "DefenseLevel",
+    "PrefabAddress",
+    "IconAddress",
+    "ExtractedItemStacks",
+    "ExperiencePerDamageDealt",
+    "Tier",
+    "Tag",
+    "Rarity",
+    "Huntable",
+    "Id"
+  ]
+}
