@@ -1,0 +1,78 @@
+{
+  "type": "object",
+  "properties": {
+    "PlaceableId": {
+      "type": "integer"
+    },
+    "Time": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      }
+    },
+    "Outcomes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "Probability": {
+            "type": "number"
+          },
+          "PlaceableId": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "Probability",
+          "PlaceableId"
+        ]
+      }
+    },
+    "ShowTimeLeft": {
+      "type": "boolean"
+    },
+    "OutcomesV2": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "object",
+        "properties": {
+          "Probability": {
+            "type": "number"
+          },
+          "PlaceableId": {
+            "type": "integer"
+          },
+          "RadiusMin": {
+            "type": "integer"
+          },
+          "RadiusMax": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "Probability",
+          "PlaceableId",
+          "RadiusMin",
+          "RadiusMax"
+        ]
+      }
+    },
+    "Id": {
+      "type": "string"
+    },
+    "Module": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "PlaceableId",
+    "Time",
+    "Outcomes",
+    "ShowTimeLeft",
+    "OutcomesV2",
+    "Id"
+  ]
+}

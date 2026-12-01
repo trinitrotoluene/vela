@@ -611,6 +611,353 @@ namespace Vela.Migrations
                     b.ToTable("bitcraft_paving_tile_desc", (string)null);
                 });
 
+            modelBuilder.Entity("Vela.Events.BitcraftPlaceableDesc", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("text")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("description");
+
+                    b.Property<string>("EnemyParamsId")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("enemy_params_id");
+
+                    b.Property<string>("IconAssetName")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("icon_asset_name");
+
+                    b.Property<int>("LandElevationMax")
+                        .HasColumnType("integer")
+                        .HasColumnName("land_elevation_max");
+
+                    b.Property<int>("LandElevationMin")
+                        .HasColumnType("integer")
+                        .HasColumnName("land_elevation_min");
+
+                    b.Property<int>("MaxHealth")
+                        .HasColumnType("integer")
+                        .HasColumnName("max_health");
+
+                    b.Property<string>("ModelAssetName")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("model_asset_name");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("name");
+
+                    b.Property<string>("Rarity")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("rarity");
+
+                    b.Property<bool>("SpawnsInWater")
+                        .HasColumnType("boolean")
+                        .HasColumnName("spawns_in_water");
+
+                    b.Property<bool>("SpawnsOnLand")
+                        .HasColumnType("boolean")
+                        .HasColumnName("spawns_on_land");
+
+                    b.Property<string>("Tag")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("tag");
+
+                    b.Property<int>("Tier")
+                        .HasColumnType("integer")
+                        .HasColumnName("tier");
+
+                    b.Property<bool>("VisibleToOthers")
+                        .HasColumnType("boolean")
+                        .HasColumnName("visible_to_others");
+
+                    b.Property<int>("WaterDepthMax")
+                        .HasColumnType("integer")
+                        .HasColumnName("water_depth_max");
+
+                    b.Property<int>("WaterDepthMin")
+                        .HasColumnType("integer")
+                        .HasColumnName("water_depth_min");
+
+                    b.HasKey("Id")
+                        .HasName("pk_bitcraft_placeable_desc");
+
+                    b.ToTable("bitcraft_placeable_desc", (string)null);
+                });
+
+            modelBuilder.Entity("Vela.Events.BitcraftPlaceableGrowthDesc", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("text")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Outcomes")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("outcomes");
+
+                    b.Property<string>("OutcomesV2")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("outcomes_v2");
+
+                    b.Property<int>("PlaceableId")
+                        .HasColumnType("integer")
+                        .HasColumnName("placeable_id");
+
+                    b.Property<bool>("ShowTimeLeft")
+                        .HasColumnType("boolean")
+                        .HasColumnName("show_time_left");
+
+                    b.Property<string>("Time")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("time");
+
+                    b.HasKey("Id")
+                        .HasName("pk_bitcraft_placeable_growth_desc");
+
+                    b.ToTable("bitcraft_placeable_growth_desc", (string)null);
+                });
+
+            modelBuilder.Entity("Vela.Events.BitcraftPlaceableInteractionDesc", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("text")
+                        .HasColumnName("id");
+
+                    b.Property<bool>("AllowUseHands")
+                        .HasColumnType("boolean")
+                        .HasColumnName("allow_use_hands");
+
+                    b.Property<string>("BlockingKnowledges")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("blocking_knowledges");
+
+                    b.Property<string>("ConsumedItemStacks")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("consumed_item_stacks");
+
+                    b.Property<string>("ExperiencePerProgress")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("experience_per_progress");
+
+                    b.Property<string>("LevelRequirements")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("level_requirements");
+
+                    b.Property<string>("OnDestroyOutcomes")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("on_destroy_outcomes");
+
+                    b.Property<float>("OnDestroySpawnedPlaceableChance")
+                        .HasColumnType("real")
+                        .HasColumnName("on_destroy_spawned_placeable_chance");
+
+                    b.Property<int>("OnDestroySpawnedPlaceableId")
+                        .HasColumnType("integer")
+                        .HasColumnName("on_destroy_spawned_placeable_id");
+
+                    b.Property<string>("OnDestroyYield")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("on_destroy_yield");
+
+                    b.Property<string>("OutputItemStacks")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("output_item_stacks");
+
+                    b.Property<int>("PlaceableId")
+                        .HasColumnType("integer")
+                        .HasColumnName("placeable_id");
+
+                    b.Property<float>("PowerMultiplier")
+                        .HasColumnType("real")
+                        .HasColumnName("power_multiplier");
+
+                    b.Property<int>("Range")
+                        .HasColumnType("integer")
+                        .HasColumnName("range");
+
+                    b.Property<int>("RecipePerformanceId")
+                        .HasColumnType("integer")
+                        .HasColumnName("recipe_performance_id");
+
+                    b.Property<string>("RequiredKnowledges")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("required_knowledges");
+
+                    b.Property<string>("SelfBuffs")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("self_buffs");
+
+                    b.Property<float>("StaminaRequirement")
+                        .HasColumnType("real")
+                        .HasColumnName("stamina_requirement");
+
+                    b.Property<float>("TimeRequirement")
+                        .HasColumnType("real")
+                        .HasColumnName("time_requirement");
+
+                    b.Property<int>("ToolDurabilityLost")
+                        .HasColumnType("integer")
+                        .HasColumnName("tool_durability_lost");
+
+                    b.Property<int>("ToolMeshIndex")
+                        .HasColumnType("integer")
+                        .HasColumnName("tool_mesh_index");
+
+                    b.Property<string>("ToolRequirements")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("tool_requirements");
+
+                    b.Property<string>("VerbPhrase")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("verb_phrase");
+
+                    b.HasKey("Id")
+                        .HasName("pk_bitcraft_placeable_interaction_desc");
+
+                    b.ToTable("bitcraft_placeable_interaction_desc", (string)null);
+                });
+
+            modelBuilder.Entity("Vela.Events.BitcraftPlaceablePlacementDesc", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("text")
+                        .HasColumnName("id");
+
+                    b.Property<string>("AcceptablePavements")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("acceptable_pavements");
+
+                    b.Property<string>("BlockingKnowledges")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("blocking_knowledges");
+
+                    b.Property<string>("Buildings")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("buildings");
+
+                    b.Property<string>("InputItem")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("input_item");
+
+                    b.Property<int>("LandElevationMax")
+                        .HasColumnType("integer")
+                        .HasColumnName("land_elevation_max");
+
+                    b.Property<int>("LandElevationMin")
+                        .HasColumnType("integer")
+                        .HasColumnName("land_elevation_min");
+
+                    b.Property<string>("LevelRequirements")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("level_requirements");
+
+                    b.Property<int>("MaxDistanceToBuildings")
+                        .HasColumnType("integer")
+                        .HasColumnName("max_distance_to_buildings");
+
+                    b.Property<int>("MinDistanceToExistingFootprints")
+                        .HasColumnType("integer")
+                        .HasColumnName("min_distance_to_existing_footprints");
+
+                    b.Property<int>("MinDistanceToGroup")
+                        .HasColumnType("integer")
+                        .HasColumnName("min_distance_to_group");
+
+                    b.Property<int>("MinDistanceToOtherPlaceables")
+                        .HasColumnType("integer")
+                        .HasColumnName("min_distance_to_other_placeables");
+
+                    b.Property<int>("MinDistanceToPlayerClaims")
+                        .HasColumnType("integer")
+                        .HasColumnName("min_distance_to_player_claims");
+
+                    b.Property<bool>("PlaceOnLand")
+                        .HasColumnType("boolean")
+                        .HasColumnName("place_on_land");
+
+                    b.Property<bool>("PlaceOnWater")
+                        .HasColumnType("boolean")
+                        .HasColumnName("place_on_water");
+
+                    b.Property<int>("PlacedPlaceableId")
+                        .HasColumnType("integer")
+                        .HasColumnName("placed_placeable_id");
+
+                    b.Property<int>("RecipePerformanceId")
+                        .HasColumnType("integer")
+                        .HasColumnName("recipe_performance_id");
+
+                    b.Property<string>("RequiredBiomes")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("required_biomes");
+
+                    b.Property<int>("RequiredClaimTier")
+                        .HasColumnType("integer")
+                        .HasColumnName("required_claim_tier");
+
+                    b.Property<int>("RequiredInteriorTier")
+                        .HasColumnType("integer")
+                        .HasColumnName("required_interior_tier");
+
+                    b.Property<string>("RequiredKnowledges")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("required_knowledges");
+
+                    b.Property<int>("RequiredPavingTier")
+                        .HasColumnType("integer")
+                        .HasColumnName("required_paving_tier");
+
+                    b.Property<float>("RequiredTime")
+                        .HasColumnType("real")
+                        .HasColumnName("required_time");
+
+                    b.Property<string>("SelfBuffs")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("self_buffs");
+
+                    b.Property<string>("ToolRequirements")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("tool_requirements");
+
+                    b.Property<int>("WaterDepthMax")
+                        .HasColumnType("integer")
+                        .HasColumnName("water_depth_max");
+
+                    b.Property<int>("WaterDepthMin")
+                        .HasColumnType("integer")
+                        .HasColumnName("water_depth_min");
+
+                    b.HasKey("Id")
+                        .HasName("pk_bitcraft_placeable_placement_desc");
+
+                    b.ToTable("bitcraft_placeable_placement_desc", (string)null);
+                });
+
             modelBuilder.Entity("Vela.Events.BitcraftRecipe", b =>
                 {
                     b.Property<string>("Id")

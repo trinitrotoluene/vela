@@ -1,0 +1,241 @@
+{
+  "type": "object",
+  "properties": {
+    "PlacedPlaceableId": {
+      "type": "integer"
+    },
+    "InputItem": {
+      "type": "object",
+      "properties": {
+        "ItemId": {
+          "type": "string"
+        },
+        "Quantity": {
+          "type": "integer"
+        },
+        "ItemType": {
+          "enum": [
+            "item",
+            "cargo"
+          ]
+        },
+        "Durability": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "ItemId",
+        "Quantity",
+        "ItemType",
+        "Durability"
+      ]
+    },
+    "RequiredTime": {
+      "type": "number"
+    },
+    "LevelRequirements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "SkillId": {
+            "type": "integer"
+          },
+          "Level": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "SkillId",
+          "Level"
+        ]
+      }
+    },
+    "ToolRequirements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ToolType": {
+            "type": "integer"
+          },
+          "Level": {
+            "type": "integer"
+          },
+          "Power": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "ToolType",
+          "Level",
+          "Power"
+        ]
+      }
+    },
+    "RequiredKnowledges": {
+      "type": "array",
+      "items": {
+        "type": "integer"
+      }
+    },
+    "BlockingKnowledges": {
+      "type": "array",
+      "items": {
+        "type": "integer"
+      }
+    },
+    "RequiredBiomes": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "dev",
+          "calmForest",
+          "pineWoods",
+          "snowyPeaks",
+          "breezyPlains",
+          "autumnForest",
+          "tundra",
+          "desert",
+          "swamp",
+          "canyon",
+          "ocean",
+          "safeMeadows",
+          "cave",
+          "jungle",
+          "sapwoods",
+          "desertedBeach",
+          "tropicalCanopy",
+          "volcanicCrag",
+          "unchartedOcean"
+        ]
+      }
+    },
+    "PlaceOnLand": {
+      "type": "boolean"
+    },
+    "LandElevationMin": {
+      "type": "integer"
+    },
+    "LandElevationMax": {
+      "type": "integer"
+    },
+    "PlaceOnWater": {
+      "type": "boolean"
+    },
+    "WaterDepthMin": {
+      "type": "integer"
+    },
+    "WaterDepthMax": {
+      "type": "integer"
+    },
+    "RequiredPavingTier": {
+      "type": "integer"
+    },
+    "RequiredInteriorTier": {
+      "type": "integer"
+    },
+    "RequiredClaimTier": {
+      "type": "integer"
+    },
+    "MinDistanceToPlayerClaims": {
+      "type": "integer"
+    },
+    "MinDistanceToGroup": {
+      "type": "integer"
+    },
+    "MinDistanceToOtherPlaceables": {
+      "type": "integer"
+    },
+    "MinDistanceToExistingFootprints": {
+      "type": "integer"
+    },
+    "MaxDistanceToBuildings": {
+      "type": "integer"
+    },
+    "Buildings": {
+      "type": "array",
+      "items": {
+        "type": "integer"
+      }
+    },
+    "RecipePerformanceId": {
+      "type": "integer"
+    },
+    "SelfBuffs": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "object",
+        "properties": {
+          "BuffId": {
+            "type": "integer"
+          },
+          "Chance": {
+            "type": "number"
+          },
+          "Duration": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "BuffId",
+          "Chance",
+          "Duration"
+        ]
+      }
+    },
+    "AcceptablePavements": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "integer"
+      }
+    },
+    "Id": {
+      "type": "string"
+    },
+    "Module": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "PlacedPlaceableId",
+    "InputItem",
+    "RequiredTime",
+    "LevelRequirements",
+    "ToolRequirements",
+    "RequiredKnowledges",
+    "BlockingKnowledges",
+    "RequiredBiomes",
+    "PlaceOnLand",
+    "LandElevationMin",
+    "LandElevationMax",
+    "PlaceOnWater",
+    "WaterDepthMin",
+    "WaterDepthMax",
+    "RequiredPavingTier",
+    "RequiredInteriorTier",
+    "RequiredClaimTier",
+    "MinDistanceToPlayerClaims",
+    "MinDistanceToGroup",
+    "MinDistanceToOtherPlaceables",
+    "MinDistanceToExistingFootprints",
+    "MaxDistanceToBuildings",
+    "Buildings",
+    "RecipePerformanceId",
+    "SelfBuffs",
+    "AcceptablePavements",
+    "Id"
+  ]
+}

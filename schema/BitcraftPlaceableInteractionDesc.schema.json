@@ -1,0 +1,273 @@
+{
+  "type": "object",
+  "properties": {
+    "VerbPhrase": {
+      "type": "string"
+    },
+    "PlaceableId": {
+      "type": "integer"
+    },
+    "RequiredKnowledges": {
+      "type": "array",
+      "items": {
+        "type": "integer"
+      }
+    },
+    "BlockingKnowledges": {
+      "type": "array",
+      "items": {
+        "type": "integer"
+      }
+    },
+    "ConsumedItemStacks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ItemId": {
+            "type": "string"
+          },
+          "Quantity": {
+            "type": "integer"
+          },
+          "ItemType": {
+            "enum": [
+              "item",
+              "cargo"
+            ]
+          },
+          "DiscoveryScore": {
+            "type": "integer"
+          },
+          "ConsumptionChance": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "ItemId",
+          "Quantity",
+          "ItemType",
+          "DiscoveryScore",
+          "ConsumptionChance"
+        ]
+      }
+    },
+    "OutputItemStacks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ItemId": {
+            "type": "string"
+          },
+          "Quantity": {
+            "type": "integer"
+          },
+          "ItemType": {
+            "enum": [
+              "item",
+              "cargo"
+            ]
+          },
+          "Durability": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "ItemId",
+          "Quantity",
+          "ItemType",
+          "Durability"
+        ]
+      }
+    },
+    "ToolRequirements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ToolType": {
+            "type": "integer"
+          },
+          "Level": {
+            "type": "integer"
+          },
+          "Power": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "ToolType",
+          "Level",
+          "Power"
+        ]
+      }
+    },
+    "LevelRequirements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "SkillId": {
+            "type": "integer"
+          },
+          "Level": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "SkillId",
+          "Level"
+        ]
+      }
+    },
+    "ExperiencePerProgress": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "SkillId": {
+            "type": "integer"
+          },
+          "Quantity": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "SkillId",
+          "Quantity"
+        ]
+      }
+    },
+    "TimeRequirement": {
+      "type": "number"
+    },
+    "StaminaRequirement": {
+      "type": "number"
+    },
+    "ToolDurabilityLost": {
+      "type": "integer"
+    },
+    "Range": {
+      "type": "integer"
+    },
+    "AllowUseHands": {
+      "type": "boolean"
+    },
+    "PowerMultiplier": {
+      "type": "number"
+    },
+    "RecipePerformanceId": {
+      "type": "integer"
+    },
+    "OnDestroySpawnedPlaceableId": {
+      "type": "integer"
+    },
+    "OnDestroySpawnedPlaceableChance": {
+      "type": "number"
+    },
+    "OnDestroyOutcomes": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "object",
+        "properties": {
+          "Probability": {
+            "type": "number"
+          },
+          "PlaceableId": {
+            "type": "integer"
+          },
+          "RadiusMin": {
+            "type": "integer"
+          },
+          "RadiusMax": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "Probability",
+          "PlaceableId",
+          "RadiusMin",
+          "RadiusMax"
+        ]
+      }
+    },
+    "SelfBuffs": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "object",
+        "properties": {
+          "BuffId": {
+            "type": "integer"
+          },
+          "Chance": {
+            "type": "number"
+          },
+          "Duration": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "BuffId",
+          "Chance",
+          "Duration"
+        ]
+      }
+    },
+    "ToolMeshIndex": {
+      "type": "integer"
+    },
+    "OnDestroyYield": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "$ref": "#/properties/OutputItemStacks/items"
+      }
+    },
+    "Id": {
+      "type": "string"
+    },
+    "Module": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "VerbPhrase",
+    "PlaceableId",
+    "RequiredKnowledges",
+    "BlockingKnowledges",
+    "ConsumedItemStacks",
+    "OutputItemStacks",
+    "ToolRequirements",
+    "LevelRequirements",
+    "ExperiencePerProgress",
+    "TimeRequirement",
+    "StaminaRequirement",
+    "ToolDurabilityLost",
+    "Range",
+    "AllowUseHands",
+    "PowerMultiplier",
+    "RecipePerformanceId",
+    "OnDestroySpawnedPlaceableId",
+    "OnDestroySpawnedPlaceableChance",
+    "OnDestroyOutcomes",
+    "SelfBuffs",
+    "ToolMeshIndex",
+    "OnDestroyYield",
+    "Id"
+  ]
+}
