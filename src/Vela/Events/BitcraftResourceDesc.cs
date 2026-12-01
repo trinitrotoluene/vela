@@ -12,6 +12,7 @@ namespace Vela.Events
     int MaxHealth,
     ItemStack[] OnDestroyYield,
     int OnDestroyYieldResourceId,
-    bool HasCompendiumEntry
+    bool HasCompendiumEntry,
+    string IconAssetName
   ) : BitcraftEventBase(Id);
 }
