@@ -163,6 +163,7 @@ public class DescriptorMapperTests
             Rarity = Rarity.Common,
             OnDestroyYield = [new SdkItemStack { ItemId = 1010001, Quantity = 1, ItemType = ItemType.Cargo }],
             IconAssetName = "GeneratedIcons/Other/Resources/RoughTree",
+            IgnoreDamage = true,
         };
 
         var mapped = new ResourceDescMapper().Map(row);
@@ -171,6 +172,7 @@ public class DescriptorMapperTests
         Assert.Equal(BitcraftItemRarity.Common, mapped.Rarity);
         Assert.Equal("Tree", mapped.Tag);
         Assert.Equal("GeneratedIcons/Other/Resources/RoughTree", mapped.IconAssetName);
+        Assert.True(mapped.IgnoreDamage);
     }
 
     [Fact]

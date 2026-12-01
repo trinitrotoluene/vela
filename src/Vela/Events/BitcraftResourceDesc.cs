@@ -13,6 +13,7 @@ namespace Vela.Events
     ItemStack[] OnDestroyYield,
     int OnDestroyYieldResourceId,
     bool HasCompendiumEntry,
-    string IconAssetName
+    string IconAssetName,
+    bool IgnoreDamage
   ) : BitcraftEventBase(Id);
 }
