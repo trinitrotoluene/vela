@@ -1,0 +1,92 @@
+{
+  "type": "object",
+  "properties": {
+    "Name": {
+      "type": "string"
+    },
+    "Tag": {
+      "type": "string"
+    },
+    "Tier": {
+      "type": "integer"
+    },
+    "Description": {
+      "type": "string"
+    },
+    "Rarity": {
+      "enum": [
+        "default",
+        "common",
+        "uncommon",
+        "rare",
+        "epic",
+        "legendary",
+        "mythic"
+      ]
+    },
+    "ModelAssetName": {
+      "type": "string"
+    },
+    "IconAssetName": {
+      "type": "string"
+    },
+    "MaxHealth": {
+      "type": "integer"
+    },
+    "VisibleToOthers": {
+      "type": "boolean"
+    },
+    "SpawnsOnLand": {
+      "type": "boolean"
+    },
+    "LandElevationMin": {
+      "type": "integer"
+    },
+    "LandElevationMax": {
+      "type": "integer"
+    },
+    "SpawnsInWater": {
+      "type": "boolean"
+    },
+    "WaterDepthMin": {
+      "type": "integer"
+    },
+    "WaterDepthMax": {
+      "type": "integer"
+    },
+    "EnemyParamsId": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "integer"
+      }
+    },
+    "Id": {
+      "type": "string"
+    },
+    "Module": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "Name",
+    "Tag",
+    "Tier",
+    "Description",
+    "Rarity",
+    "ModelAssetName",
+    "IconAssetName",
+    "MaxHealth",
+    "VisibleToOthers",
+    "SpawnsOnLand",
+    "LandElevationMin",
+    "LandElevationMax",
+    "SpawnsInWater",
+    "WaterDepthMin",
+    "WaterDepthMax",
+    "EnemyParamsId",
+    "Id"
+  ]
+}

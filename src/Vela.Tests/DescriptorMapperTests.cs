@@ -152,6 +152,97 @@ public class DescriptorMapperTests
     }
 
     [Fact]
+    public void PlaceableDesc_KeepsEveryField()
+    {
+        // Infused Fertile Tree Seed as the game ships it.
+        var mapped = new PlaceableDescMapper().Map(new PlaceableDesc
+        {
+            Id = 27770332, Name = "Infused Fertile Tree Seed", Tag = "Tree Seed", Tier = 3, Description = "A tree seed.",
+            Rarity = Rarity.Common, ModelAssetName = "Placeables/FertileSeeds", IconAssetName = "GeneratedIcons/Other/FertileTreeSeedPlaceable",
+            MaxHealth = 1, VisibleToOthers = false, SpawnsOnLand = true, LandElevationMin = 0, LandElevationMax = 1000,
+            SpawnsInWater = false, WaterDepthMin = 0, WaterDepthMax = 1000, EnemyParamsId = [],
+        });
+
+        Assert.Equal("27770332", mapped.Id);
+        Assert.Equal(BitcraftItemRarity.Common, mapped.Rarity);
+        Assert.Equal(1000, mapped.LandElevationMax);
+        Assert.Empty(mapped.EnemyParamsId!);
+    }
+
+    [Fact]
+    public void PlaceablePlacementDesc_KeepsInputItemRequirementsAndBiomes()
+    {
+        var mapped = new PlaceablePlacementDescMapper().Map(new PlaceablePlacementDesc
+        {
+            Id = 71359054, PlacedPlaceableId = 802317031,
+            InputItem = new SdkItemStack { ItemId = 459345988, Quantity = 1, ItemType = ItemType.Item, Durability = 0 },
+            RequiredTime = 2f,
+            LevelRequirements = [new SpacetimeDB.Types.LevelRequirement { SkillId = 7, Level = 43 }],
+            ToolRequirements = [new SdkToolRequirement { ToolType = 13, Level = 4, Power = 1 }],
+            RequiredKnowledges = [], BlockingKnowledges = [],
+            RequiredBiomes = [Biome.Canyon, Biome.Jungle, Biome.TropicalCanopy],
+            RequiredPavingTier = -1, MinDistanceToPlayerClaims = 20, MinDistanceToGroup = 20,
+            MinDistanceToOtherPlaceables = 1, MinDistanceToExistingFootprints = 1,
+            Buildings = [], RecipePerformanceId = 403, SelfBuffs = [], AcceptablePavements = [],
+        });
+
+        Assert.Equal("71359054", mapped.Id);
+        Assert.Equal(new BitcraftPlaceableItemStack("459345988", 1, BitcraftItemType.Item, 0), mapped.InputItem);
+        Assert.Equal([BitcraftBiome.Canyon, BitcraftBiome.Jungle, BitcraftBiome.TropicalCanopy], mapped.RequiredBiomes);
+        Assert.Equal(-1, mapped.RequiredPavingTier);
+        Assert.Equal(new Vela.Events.ToolRequirement(13, 4, 1), Assert.Single(mapped.ToolRequirements));
+        Assert.Equal(
+            "{\"ItemId\":\"459345988\",\"Quantity\":1,\"ItemType\":\"item\",\"Durability\":0}",
+            JsonSerializer.Serialize(mapped.InputItem, JsonOptions));
+        Assert.Equal("[\"canyon\",\"jungle\",\"tropicalCanopy\"]", JsonSerializer.Serialize(mapped.RequiredBiomes, JsonOptions));
+    }
+
+    [Fact]
+    public void PlaceableGrowthDesc_KeepsTimeAndBothOutcomeLists()
+    {
+        var mapped = new PlaceableGrowthDescMapper().Map(new PlaceableGrowthDesc
+        {
+            Id = 18468596, PlaceableId = 1616375963, Time = [30f, 45f],
+            Outcomes = [new PlaceableGrowthOutcome { Probability = 0.25f, PlaceableId = 5 }],
+            ShowTimeLeft = true,
+            OutcomesV2 = [new PlaceableGrowthOutcomeV2 { Probability = 1f, PlaceableId = 6, RadiusMin = 1, RadiusMax = 3 }],
+        });
+
+        Assert.Equal("18468596", mapped.Id);
+        Assert.Equal([30f, 45f], mapped.Time);
+        Assert.Equal(new BitcraftPlaceableGrowthOutcome(0.25f, 5), Assert.Single(mapped.Outcomes));
+        Assert.Equal(new BitcraftPlaceableGrowthOutcomeV2(1f, 6, 1, 3), Assert.Single(mapped.OutcomesV2!));
+    }
+
+    [Fact]
+    public void PlaceableInteractionDesc_KeepsStacksOutcomesAndBuffs()
+    {
+        // Watering a planted seed: consumes a water item, may leave a different placeable behind.
+        var mapped = new PlaceableInteractionDescMapper().Map(new PlaceableInteractionDesc
+        {
+            Id = 22606414, VerbPhrase = "Water", PlaceableId = 453391029,
+            RequiredKnowledges = [], BlockingKnowledges = [],
+            ConsumedItemStacks = [new InputItemStack { ItemId = 11007, Quantity = 1, ItemType = ItemType.Item, DiscoveryScore = 0, ConsumptionChance = 0.5f }],
+            OutputItemStacks = [],
+            ToolRequirements = [new SdkToolRequirement { ToolType = 9, Level = 5, Power = 1 }],
+            LevelRequirements = [new SpacetimeDB.Types.LevelRequirement { SkillId = 11, Level = 53 }],
+            ExperiencePerProgress = [new ExperienceStackF32 { SkillId = 11, Quantity = 140f }],
+            TimeRequirement = 2f, StaminaRequirement = 0.75f, Range = 1, PowerMultiplier = 1f, RecipePerformanceId = 882,
+            OnDestroyOutcomes = [new PlaceableGrowthOutcomeV2 { Probability = 1f, PlaceableId = 222370421 }],
+            SelfBuffs = [new PlaceableSelfBuffChance { BuffId = 3, Chance = 0.1f, Duration = null }],
+            OnDestroyYield = [new SdkItemStack { ItemId = 11006, Quantity = 1, ItemType = ItemType.Cargo, Durability = 0 }],
+        });
+
+        Assert.Equal("22606414", mapped.Id);
+        Assert.Equal(new BitcraftPlaceableInputStack("11007", 1, BitcraftItemType.Item, 0, 0.5f), Assert.Single(mapped.ConsumedItemStacks));
+        Assert.Equal(new BitcraftExperienceStack(11, 140f), Assert.Single(mapped.ExperiencePerProgress));
+        Assert.Equal(222370421, Assert.Single(mapped.OnDestroyOutcomes!).PlaceableId);
+        Assert.Equal(new BitcraftPlaceableSelfBuff(3, 0.1f, null), Assert.Single(mapped.SelfBuffs!));
+        Assert.Equal(new BitcraftPlaceableItemStack("11006", 1, BitcraftItemType.Cargo, 0), Assert.Single(mapped.OnDestroyYield!));
+        Assert.Contains("\"ConsumptionChance\":0.5", JsonSerializer.Serialize(mapped.ConsumedItemStacks, JsonOptions));
+    }
+
+    [Fact]
     public void ResourceDesc_KeepsItemTypeOnYield()
     {
         var row = new ResourceDesc
@@ -226,7 +317,8 @@ public class DescriptorMapperTests
 
         foreach (var type in new[] { typeof(BitcraftSkillDesc), typeof(BitcraftToolTypeDesc), typeof(BitcraftBuildingTypeDesc), typeof(BitcraftToolDesc),
             typeof(BitcraftExtractionRecipe), typeof(BitcraftSecondaryKnowledgeDesc), typeof(BitcraftResourceDesc),
-            typeof(BitcraftDeployableDesc), typeof(BitcraftItemConversionRecipe), typeof(BitcraftTravelerTradeOrder), typeof(BitcraftEnemyDesc) })
+            typeof(BitcraftDeployableDesc), typeof(BitcraftItemConversionRecipe), typeof(BitcraftTravelerTradeOrder), typeof(BitcraftEnemyDesc),
+            typeof(BitcraftPlaceableDesc), typeof(BitcraftPlaceablePlacementDesc), typeof(BitcraftPlaceableGrowthDesc), typeof(BitcraftPlaceableInteractionDesc) })
         {
             Assert.Contains(type, BitcraftEventBase.PostgresTypes);
             Assert.NotNull(db.Model.FindEntityType(type));
