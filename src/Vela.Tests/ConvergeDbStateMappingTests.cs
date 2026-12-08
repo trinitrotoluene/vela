@@ -171,12 +171,14 @@ public class ConvergeDbStateMappingTests
     [Fact]
     public void CharacterStats_AreKeyedByThePlayerAndKeepTheGamesOrder()
     {
-        // A reader indexes the values by the game's stat type, so they go through as they are.
+        // A reader indexes the values by the game's stat type, so all of them go through as they are.
+        var values = Enumerable.Range(0, 86).Select(i => i + 0.5f).ToArray();
         var converged = ConvergeDbConverters.ToConverge(
-            new CharacterStatsStateMapper().Map(new CharacterStatsState { EntityId = 42, Values = [100f, 100f, 1.15f] }), "bitcraft-live-3");
+            new CharacterStatsStateMapper().Map(new CharacterStatsState { EntityId = 42, Values = [.. values] }), "bitcraft-live-3");
 
         Assert.Equal(42UL, EntityId.ToULong(converged.EntityId));
-        Assert.Equal([100f, 100f, 1.15f], converged.Values);
+        Assert.Equal("bitcraft-live-3", converged.Module);
+        Assert.Equal(values, converged.Values);
     }
 
     [Fact]

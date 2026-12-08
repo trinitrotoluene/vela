@@ -334,7 +334,6 @@ public sealed class Region
         return pockets;
     }
 
-    // Equipment slots hold one item each, and are often empty.
     // The game's stat vector (86 stats as of December 2026): mostly at rest, with the crafting and gathering speed
     // multipliers (15, 16) a little above 1 as worn gear leaves them.
     private float[] Stats()
@@ -346,6 +345,7 @@ public sealed class Region
         return values;
     }
 
+    // Equipment slots hold one item each, and are often empty.
     private ConvergeInventoryPocket[] EquipmentSlots()
     {
         var slots = new ConvergeInventoryPocket[12];
