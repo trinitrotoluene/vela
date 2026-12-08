@@ -15,7 +15,10 @@ namespace Vela.Events
     float StaminaRequirement,
     int RequiredClaimTechId,
     int[] RequiredKnowledges,
-    int[] BlockingKnowledges
+    int[] BlockingKnowledges,
+    // The skills an action trains, the first being the recipe's skill: its speed and power stats apply.
+    BitcraftExperienceStack[] ExperiencePerProgress,
+    bool AllowUseHands
   ) : BitcraftEventBase(Id);
 
   public record BuildingRequirement(

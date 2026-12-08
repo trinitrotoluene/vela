@@ -46,6 +46,7 @@ public sealed class Region
     private readonly Table<ConvergeBarterStallInventoryEvent> _stallEvents = new();
     private readonly Table<ConvergeEquipmentState> _equipment = new();
     private readonly Table<ConvergeEquipmentPresetState> _presets = new();
+    private readonly Table<ConvergeCharacterStatsState> _stats = new();
     private readonly Table<ConvergeDeployableState> _deployables = new();
     private readonly Table<ConvergeClaimMemberState> _claimMembers = new();
     private readonly Table<ConvergeSignedInPlayerState> _signedIn = new();
@@ -73,7 +74,7 @@ public sealed class Region
             _buildings, _nicknames, _claims, _claimLocals, _claimTechs, _empires, _empireNodes, _sieges,
             _users, _usernames, _locations, _crafts, _publicCrafts, _chat, _actionLog, _auctions,
             _closedListings, _inventories, _stalls, _orders, _dimensions, _networks, _housing,
-            _marketTrades, _stallEvents, _equipment, _presets, _deployables, _claimMembers,
+            _marketTrades, _stallEvents, _equipment, _presets, _stats, _deployables, _claimMembers,
             _signedIn,
         ];
     }
@@ -181,6 +182,7 @@ public sealed class Region
             if (i % 2 == 0) _signedIn.Set(p, new ConvergeSignedInPlayerState { EntityId = EntityId.FromULong(p), Module = _module });
             _locations.Set(p, Location(p, Coord(), Coord()));
             _equipment.Set(p, new ConvergeEquipmentState { EntityId = EntityId.FromULong(p), Module = _module, Slots = EquipmentSlots() });
+            _stats.Set(p, new ConvergeCharacterStatsState { EntityId = EntityId.FromULong(p), Module = _module, Values = Stats() });
             // Up to three presets, the first active; each holds its own gear.
             for (int k = 0, presets = _rng.Next(4); k < presets; k++)
             {
@@ -333,6 +335,17 @@ public sealed class Region
     }
 
     // Equipment slots hold one item each, and are often empty.
+    // The game's stat vector (86 stats as of December 2026): mostly at rest, with the crafting and gathering speed
+    // multipliers (15, 16) a little above 1 as worn gear leaves them.
+    private float[] Stats()
+    {
+        var values = new float[86];
+        values[0] = values[1] = 100;
+        values[15] = 1 + _rng.Next(0, 30) / 100f;
+        values[16] = 1 + _rng.Next(0, 30) / 100f;
+        return values;
+    }
+
     private ConvergeInventoryPocket[] EquipmentSlots()
     {
         var slots = new ConvergeInventoryPocket[12];
@@ -524,6 +537,8 @@ public sealed class Region
                 // Players change gear now and then.
                 key = Pick(_players);
                 await _equipment.PutAsync(w, key, _equipment[key] with { Slots = EquipmentSlots() });
+                // The game works the stats out again when gear changes.
+                await _stats.PutAsync(w, key, _stats[key] with { Values = Stats() });
                 break;
             }
             case < 89:

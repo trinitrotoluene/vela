@@ -169,6 +169,17 @@ public class ConvergeDbStateMappingTests
     }
 
     [Fact]
+    public void CharacterStats_AreKeyedByThePlayerAndKeepTheGamesOrder()
+    {
+        // A reader indexes the values by the game's stat type, so they go through as they are.
+        var converged = ConvergeDbConverters.ToConverge(
+            new CharacterStatsStateMapper().Map(new CharacterStatsState { EntityId = 42, Values = [100f, 100f, 1.15f] }), "bitcraft-live-3");
+
+        Assert.Equal(42UL, EntityId.ToULong(converged.EntityId));
+        Assert.Equal([100f, 100f, 1.15f], converged.Values);
+    }
+
+    [Fact]
     public void Deployable_IsKeyedByItselfAndKeepsItsOwner()
     {
         // Keyed by the deployable, which is what its inventory's OwnerEntityId points at.

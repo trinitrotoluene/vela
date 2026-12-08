@@ -372,6 +372,11 @@ namespace Vela.Migrations
                         .HasColumnType("jsonb")
                         .HasColumnName("consumed_item_stacks");
 
+                    b.Property<string>("ExperiencePerProgress")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("experience_per_progress");
+
                     b.Property<string>("ExtractedItemStacks")
                         .IsRequired()
                         .HasColumnType("jsonb")
@@ -968,6 +973,10 @@ namespace Vela.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("actions_required");
 
+                    b.Property<bool>("AllowUseHands")
+                        .HasColumnType("boolean")
+                        .HasColumnName("allow_use_hands");
+
                     b.Property<string>("BlockingKnowledges")
                         .IsRequired()
                         .HasColumnType("jsonb")
@@ -981,6 +990,11 @@ namespace Vela.Migrations
                         .IsRequired()
                         .HasColumnType("jsonb")
                         .HasColumnName("consumed_item_stacks");
+
+                    b.Property<string>("ExperiencePerProgress")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("experience_per_progress");
 
                     b.Property<bool>("IsPassive")
                         .HasColumnType("boolean")

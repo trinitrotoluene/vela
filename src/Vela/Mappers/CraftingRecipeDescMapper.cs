@@ -26,7 +26,9 @@ namespace Vela.Mappers
         StaminaRequirement: entity.StaminaRequirement,
         RequiredClaimTechId: entity.RequiredClaimTechId,
         RequiredKnowledges: [.. entity.RequiredKnowledges],
-        BlockingKnowledges: [.. entity.BlockingKnowledges]
+        BlockingKnowledges: [.. entity.BlockingKnowledges],
+        ExperiencePerProgress: [.. entity.ExperiencePerProgress.Select(x => new BitcraftExperienceStack(SkillId: x.SkillId, Quantity: x.Quantity))],
+        AllowUseHands: entity.AllowUseHands
       );
   }
 }

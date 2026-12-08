@@ -126,6 +126,7 @@ public class ConvergeDbWriter : IConvergeDbWriter
         await RegisterKindAsync<ConvergeBarterStallInventoryEvent>(ct);
         await RegisterKindAsync<ConvergeEquipmentState>(ct);
         await RegisterKindAsync<ConvergeEquipmentPresetState>(ct);
+        await RegisterKindAsync<ConvergeCharacterStatsState>(ct);
         await RegisterKindAsync<ConvergeDeployableState>(ct);
         await RegisterKindAsync<ConvergeClaimMemberState>(ct);
         await RegisterKindAsync<ConvergeSignedInPlayerState>(ct);

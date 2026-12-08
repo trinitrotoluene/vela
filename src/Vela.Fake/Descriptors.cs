@@ -66,7 +66,7 @@ public static class Descriptors
 
     private static BitcraftRecipe Recipe(int id, string name, ItemStack[] consumed, ItemStack[] produced) =>
         new($"{id}", name, new BuildingRequirement(id % 20 + 1, 1), [new LevelRequirement(id % 15 + 1, 1)], [],
-            consumed, produced, false, 10, 5, 1, 0, [], []);
+            consumed, produced, false, 10, 5, 1, 0, [], [], [new BitcraftExperienceStack(id % 15 + 1, 1)], false);
 
     private sealed class ContextFactory(DbContextOptions<VelaDbContext> options, JsonSerializerOptions json) : IDbContextFactory<VelaDbContext>
     {
