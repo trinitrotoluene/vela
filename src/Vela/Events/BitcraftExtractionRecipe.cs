@@ -15,7 +15,9 @@ namespace Vela.Events
     int Range,
     bool AllowUseHands,
     int[] RequiredKnowledges,
-    int[] BlockingKnowledges
+    int[] BlockingKnowledges,
+    // The skills an action trains, the first being the recipe's skill: its speed and power stats apply.
+    BitcraftExperienceStack[] ExperiencePerProgress
   ) : BitcraftEventBase(Id);
 
   public record BitcraftProbabilisticItemStack(

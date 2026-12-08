@@ -253,6 +253,8 @@ ON p.entity_id = s.entity_id
       // deployable. Small tables that change rarely, so they are read whole.
       "SELECT * FROM equipment_state",
       "SELECT * FROM equipment_preset_state",
+      // Each player's finished stats: one row per player, rewritten when their gear, knowledges or buffs change.
+      "SELECT * FROM character_stats_state",
       "SELECT * FROM deployable_state_v2",
       // Who belongs to which claim: a row per membership. Small next to the large per-region tables, so read whole.
       "SELECT * FROM claim_member_state",

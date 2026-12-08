@@ -203,6 +203,13 @@ public static class ConvergeDbConverters
         Slots = [.. e.Slots.Select(ToConverge)],
     };
 
+    public static ConvergeCharacterStatsState ToConverge(BitcraftCharacterStatsState e, string module) => new()
+    {
+        EntityId = NumericId(e.Id),
+        Module = module,
+        Values = e.Values,
+    };
+
     public static ConvergeEquipmentPresetState ToConverge(BitcraftEquipmentPresetState e, string module) => new()
     {
         EntityId = NumericId(e.Id),

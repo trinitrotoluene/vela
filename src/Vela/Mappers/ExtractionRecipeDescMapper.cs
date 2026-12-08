@@ -29,7 +29,8 @@ namespace Vela.Mappers
         Range: entity.Range,
         AllowUseHands: entity.AllowUseHands,
         RequiredKnowledges: [.. entity.RequiredKnowledges],
-        BlockingKnowledges: [.. entity.BlockingKnowledges]
+        BlockingKnowledges: [.. entity.BlockingKnowledges],
+        ExperiencePerProgress: [.. entity.ExperiencePerProgress.Select(x => new BitcraftExperienceStack(SkillId: x.SkillId, Quantity: x.Quantity))]
       );
   }
 }
