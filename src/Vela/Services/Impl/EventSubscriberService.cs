@@ -165,6 +165,8 @@ public class EventSubscriberService : IEventSubscriber
         await _convergeWriter.AssertAsync(ConvergeDbConverters.ToConverge((BitcraftClaimMemberState)e, m)),
       [typeof(BitcraftSignedInPlayerState)] = async (e, m) =>
         await _convergeWriter.AssertAsync(ConvergeDbConverters.ToConverge((BitcraftSignedInPlayerState)e, m)),
+      [typeof(BitcraftPassiveCraft)] = async (e, m) =>
+        await _convergeWriter.AssertAsync(ConvergeDbConverters.ToConverge((BitcraftPassiveCraft)e, m)),
     };
   }
 
@@ -231,6 +233,8 @@ public class EventSubscriberService : IEventSubscriber
         await _convergeWriter.RetractAsync<ConvergeClaimMemberState>(Convergence.Client.EntityId.FromULong(ulong.Parse(e.Id))),
       [typeof(BitcraftSignedInPlayerState)] = async (e, m) =>
         await _convergeWriter.RetractAsync<ConvergeSignedInPlayerState>(Convergence.Client.EntityId.FromULong(ulong.Parse(e.Id))),
+      [typeof(BitcraftPassiveCraft)] = async (e, m) =>
+        await _convergeWriter.RetractAsync<ConvergePassiveCraft>(Convergence.Client.EntityId.FromULong(ulong.Parse(e.Id))),
     };
   }
 
@@ -296,6 +300,8 @@ public class EventSubscriberService : IEventSubscriber
         await batch.AssertAsync(_convergeWriter.GetKind<ConvergeClaimMemberState>(), ConvergeDbConverters.ToConverge((BitcraftClaimMemberState)e, m)),
       [typeof(BitcraftSignedInPlayerState)] = async (batch, e, m) =>
         await batch.AssertAsync(_convergeWriter.GetKind<ConvergeSignedInPlayerState>(), ConvergeDbConverters.ToConverge((BitcraftSignedInPlayerState)e, m)),
+      [typeof(BitcraftPassiveCraft)] = async (batch, e, m) =>
+        await batch.AssertAsync(_convergeWriter.GetKind<ConvergePassiveCraft>(), ConvergeDbConverters.ToConverge((BitcraftPassiveCraft)e, m)),
     };
   }
 

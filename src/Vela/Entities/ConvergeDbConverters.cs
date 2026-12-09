@@ -114,6 +114,19 @@ public static class ConvergeDbConverters
         RecipeId = int.Parse(e.RecipeId),
         CraftCount = e.CraftCount,
         Progress = e.Progress,
+        OwnerEntityId = ulong.Parse(e.OwnerEntityId),
+        BuildingEntityId = ulong.Parse(e.BuildingEntityId),
+    };
+
+    public static ConvergePassiveCraft ToConverge(BitcraftPassiveCraft e, string module) => new()
+    {
+        EntityId = NumericId(e.Id),
+        Module = module,
+        OwnerEntityId = ulong.Parse(e.OwnerEntityId),
+        BuildingEntityId = ulong.Parse(e.BuildingEntityId),
+        RecipeId = e.RecipeId,
+        Status = e.Status,
+        TimestampMicros = e.TimestampMicros,
     };
 
     public static ConvergePublicProgressiveAction ToConverge(BitcraftPublicProgressiveAction e, string module) => new()

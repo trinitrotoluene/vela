@@ -5,5 +5,7 @@ public record BitcraftProgressiveAction(
   string Id,
   string RecipeId,
   int CraftCount,
-  int Progress
+  int Progress,
+  string OwnerEntityId,
+  string BuildingEntityId
 ) : BitcraftEventBase(Id);

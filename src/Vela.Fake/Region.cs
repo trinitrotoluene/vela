@@ -50,6 +50,7 @@ public sealed class Region
     private readonly Table<ConvergeDeployableState> _deployables = new();
     private readonly Table<ConvergeClaimMemberState> _claimMembers = new();
     private readonly Table<ConvergeSignedInPlayerState> _signedIn = new();
+    private readonly Table<ConvergePassiveCraft> _passiveCrafts = new();
     private readonly ITable[] _tables;
 
     // Players, claims and buildings are never removed, so other rows can point at them.
@@ -75,7 +76,7 @@ public sealed class Region
             _users, _usernames, _locations, _crafts, _publicCrafts, _chat, _actionLog, _auctions,
             _closedListings, _inventories, _stalls, _orders, _dimensions, _networks, _housing,
             _marketTrades, _stallEvents, _equipment, _presets, _stats, _deployables, _claimMembers,
-            _signedIn,
+            _signedIn, _passiveCrafts,
         ];
     }
 
@@ -280,6 +281,7 @@ public sealed class Region
         for (int i = 0; i < s / 20; i++) NewAuction(out _);
         for (int i = 0; i < s / 50; i++) NewClosedListing(out _);
         for (int i = 0; i < s / 20; i++) NewCraft(out _, out _);
+        for (int i = 0; i < s / 20; i++) NewPassiveCraft(out _);
 
         for (int i = 0; i < Math.Max(1, s / 200); i++)
         {
@@ -417,20 +419,38 @@ public sealed class Region
         return closed;
     }
 
-    private void NewCraft(out ConvergeProgressiveAction craft, out ConvergePublicProgressiveAction shared)
+    // A craft at a station; one in five is public, and only those have a public row.
+    private void NewCraft(out ConvergeProgressiveAction craft, out ConvergePublicProgressiveAction? shared)
     {
         ulong id = NewId();
+        ulong owner = Pick(_players), building = Pick(_buildingIds);
         craft = new ConvergeProgressiveAction
         {
             EntityId = EntityId.FromULong(id), Module = _module, RecipeId = _rng.Next(1, 2_000),
-            CraftCount = _rng.Next(1, 20), Progress = 0,
-        };
-        shared = new ConvergePublicProgressiveAction
-        {
-            EntityId = EntityId.FromULong(id), Module = _module, BuildingEntityId = Pick(_buildingIds), OwnerEntityId = Pick(_players),
+            CraftCount = _rng.Next(1, 20), Progress = 0, OwnerEntityId = owner, BuildingEntityId = building,
         };
         _crafts.Set(id, craft);
-        _publicCrafts.Set(id, shared);
+        shared = null;
+        if (_rng.Next(5) != 0) return;
+        shared = new ConvergePublicProgressiveAction
+        {
+            EntityId = EntityId.FromULong(id), Module = _module, BuildingEntityId = building, OwnerEntityId = owner,
+        };
+        _publicCrafts.Set(id, shared.Value);
+    }
+
+    // A passive craft at a station, queued, processing or complete.
+    private ConvergePassiveCraft NewPassiveCraft(out ulong id)
+    {
+        id = NewId();
+        var craft = new ConvergePassiveCraft
+        {
+            EntityId = EntityId.FromULong(id), Module = _module, OwnerEntityId = Pick(_players),
+            BuildingEntityId = Pick(_buildingIds), RecipeId = _rng.Next(1, 2_000), Status = (byte)_rng.Next(3),
+            TimestampMicros = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() * 1000,
+        };
+        _passiveCrafts.Set(id, craft);
+        return craft;
     }
 
     // While a gateway is down, some rows go and others appear: the next snapshot leaves the first
@@ -438,7 +458,7 @@ public sealed class Region
     private void DropSome()
     {
         int dropped = 0;
-        foreach (var table in new ITable[] { _inventories, _orders, _auctions, _crafts })
+        foreach (var table in new ITable[] { _inventories, _orders, _auctions, _crafts, _passiveCrafts })
         {
             int n = (int)(table.Count * _o.RestartDrop);
             for (int i = 0; i < n; i++)
@@ -448,7 +468,9 @@ public sealed class Region
                     Table<ConvergeInventoryState> t => t.TryPick(_rng, out var k) && t.Drop(k, out _),
                     Table<ConvergeTradeOrderState> t => t.TryPick(_rng, out var k) && t.Drop(k, out _),
                     Table<ConvergeAuctionListingState> t => t.TryPick(_rng, out var k) && t.Drop(k, out _),
-                    Table<ConvergeProgressiveAction> t => t.TryPick(_rng, out var k) && t.Drop(k, out _) && _publicCrafts.Drop(k, out _),
+                    // A public craft's row goes with it.
+                    Table<ConvergeProgressiveAction> t => t.TryPick(_rng, out var k) && t.Drop(k, out _) && DropShared(k),
+                    Table<ConvergePassiveCraft> t => t.TryPick(_rng, out var k) && t.Drop(k, out _),
                     _ => false,
                 };
                 if (!ok) continue;
@@ -458,11 +480,18 @@ public sealed class Region
                     case Table<ConvergeInventoryState>: NewInventory(out _); break;
                     case Table<ConvergeTradeOrderState>: NewOrder(out _); break;
                     case Table<ConvergeAuctionListingState>: NewAuction(out _); break;
+                    case Table<ConvergePassiveCraft>: NewPassiveCraft(out _); break;
                     default: NewCraft(out _, out _); break;
                 }
             }
         }
         Log($"replaced {dropped} rows in the next snapshot");
+    }
+
+    private bool DropShared(ulong craft)
+    {
+        _publicCrafts.Drop(craft, out _);
+        return true;
     }
 
     // ---- Live changes ----
@@ -494,25 +523,44 @@ public sealed class Region
                 await _locations.PutAsync(w, key, at with { X = at.X + _rng.Next(-3, 4), Z = at.Z + _rng.Next(-3, 4) });
                 break;
             }
-            case < 70 when _crafts.TryPick(_rng, out key):
+            case < 67 when _crafts.TryPick(_rng, out key):
             {
                 var craft = _crafts[key];
                 int progress = craft.Progress + _rng.Next(10, 60);
                 if (progress >= craft.CraftCount * 100)
                 {
-                    // Drop both before publishing, so a failed write can't leave one without the other.
+                    // Collected. Drop both before publishing, so a failed write can't leave one without the other.
                     _crafts.Drop(key, out var done);
-                    _publicCrafts.Drop(key, out var doneShared);
+                    bool wasPublic = _publicCrafts.Drop(key, out var doneShared);
                     await _crafts.RetractAsync(w, done);
-                    await _publicCrafts.RetractAsync(w, doneShared);
+                    if (wasPublic) await _publicCrafts.RetractAsync(w, doneShared);
                     NewCraft(out var next, out var shared);
                     var id = EntityId.ToULong(next.EntityId);
                     await _crafts.PutAsync(w, id, next);
-                    await _publicCrafts.PutAsync(w, id, shared);
+                    if (shared is { } row) await _publicCrafts.PutAsync(w, id, row);
                 }
                 else
                 {
                     await _crafts.PutAsync(w, key, craft with { Progress = progress });
+                }
+                break;
+            }
+            case < 70 when _passiveCrafts.TryPick(_rng, out key):
+            {
+                // Queued, then processing, then complete; a complete one is collected and another queued.
+                var craft = _passiveCrafts[key];
+                if (craft.Status < 2)
+                {
+                    await _passiveCrafts.PutAsync(w, key, craft with
+                    {
+                        Status = (byte)(craft.Status + 1), TimestampMicros = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() * 1000,
+                    });
+                }
+                else
+                {
+                    await _passiveCrafts.RemoveAsync(w, key);
+                    var next = NewPassiveCraft(out var id);
+                    await _passiveCrafts.PutAsync(w, id, next);
                 }
                 break;
             }
