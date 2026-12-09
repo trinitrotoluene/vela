@@ -182,6 +182,37 @@ public class ConvergeDbStateMappingTests
     }
 
     [Fact]
+    public void ProgressiveAction_KeepsItsOwnerAndStation()
+    {
+        // A reader finds a player's crafts by owner and names them by station; both were missing before.
+        var converged = ConvergeDbConverters.ToConverge(new ProgressiveActionStateMapper().Map(new ProgressiveActionState
+        {
+            EntityId = 42, OwnerEntityId = 7, BuildingEntityId = 900, RecipeId = 1234, CraftCount = 5, Progress = 30,
+        }), "bitcraft-live-3");
+
+        Assert.Equal(42UL, EntityId.ToULong(converged.EntityId));
+        Assert.Equal(7UL, converged.OwnerEntityId);
+        Assert.Equal(900UL, converged.BuildingEntityId);
+        Assert.Equal((1234, 5, 30), (converged.RecipeId, converged.CraftCount, converged.Progress));
+    }
+
+    [Fact]
+    public void PassiveCraft_KeepsItsOwnerStationAndStatus()
+    {
+        var converged = ConvergeDbConverters.ToConverge(new PassiveCraftStateMapper().Map(new PassiveCraftState
+        {
+            EntityId = 43, OwnerEntityId = 7, BuildingEntityId = 901, RecipeId = 55,
+            Status = PassiveCraftStatus.Complete, Timestamp = new SpacetimeDB.Timestamp(1_700_000_000_000_000),
+        }), "bitcraft-live-3");
+
+        Assert.Equal(43UL, EntityId.ToULong(converged.EntityId));
+        Assert.Equal("bitcraft-live-3", converged.Module);
+        Assert.Equal((7UL, 901UL, 55), (converged.OwnerEntityId, converged.BuildingEntityId, converged.RecipeId));
+        Assert.Equal(2, converged.Status);
+        Assert.Equal(1_700_000_000_000_000, converged.TimestampMicros);
+    }
+
+    [Fact]
     public void Deployable_IsKeyedByItselfAndKeepsItsOwner()
     {
         // Keyed by the deployable, which is what its inventory's OwnerEntityId points at.

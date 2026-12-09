@@ -219,10 +219,8 @@ public class EventGatewayService : BackgroundService
       @"SELECT t.* FROM claim_state t INNER JOIN claim_local_state l ON t.entity_id = l.entity_id
 WHERE l.building_description_id = 405 OR l.building_description_id = 292245080",
       $"SELECT t.* FROM chat_message_state t WHERE t.channel_id >= 0 AND t.timestamp > {nowUnixSeconds}",
-      @"SELECT s.* FROM progressive_action_state s
-INNER JOIN public_progressive_action_state p
-  ON s.entity_id = p.entity_id
-WHERE s.craft_count > 50",
+      // Every craft at a station, public or not: a player's crafts hold the items they will make.
+      "SELECT * FROM progressive_action_state",
       @"SELECT p.* FROM public_progressive_action_state p
 JOIN progressive_action_state s
 ON p.entity_id = s.entity_id
@@ -260,6 +258,8 @@ ON p.entity_id = s.entity_id
       "SELECT * FROM claim_member_state",
       // Only the players signed in to the region right now, so small, and read whole.
       "SELECT * FROM signed_in_player_state",
+      // Passive crafts (kilns, looms): one row per craft, like progressive_action_state, read whole.
+      "SELECT * FROM passive_craft_state",
       // Event tables
       "SELECT * FROM market_trade_event",
       "SELECT * FROM barter_stall_inventory_event",

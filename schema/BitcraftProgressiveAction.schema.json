@@ -10,6 +10,12 @@
     "Progress": {
       "type": "integer"
     },
+    "OwnerEntityId": {
+      "type": "string"
+    },
+    "BuildingEntityId": {
+      "type": "string"
+    },
     "Id": {
       "type": "string"
     },
@@ -21,6 +27,8 @@
     "RecipeId",
     "CraftCount",
     "Progress",
+    "OwnerEntityId",
+    "BuildingEntityId",
     "Id"
   ]
 }

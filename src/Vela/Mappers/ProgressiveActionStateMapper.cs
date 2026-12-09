@@ -10,7 +10,9 @@ namespace Vela.Mappers
           Id: entity.EntityId.ToString(),
           RecipeId: entity.RecipeId.ToString(),
           CraftCount: entity.CraftCount,
-          Progress: entity.Progress
+          Progress: entity.Progress,
+          OwnerEntityId: entity.OwnerEntityId.ToString(),
+          BuildingEntityId: entity.BuildingEntityId.ToString()
         );
   }
 }
