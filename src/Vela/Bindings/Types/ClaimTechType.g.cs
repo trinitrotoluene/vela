@@ -37,5 +37,6 @@ namespace SpacetimeDB.Types
         DestinationWaystones,
         StarterTech,
         RegionalBank,
+        IrrigationTech,
     }
 }

@@ -61,6 +61,8 @@ namespace SpacetimeDB.Types
         public System.Collections.Generic.List<ExtractionSpawnedPlaceable>? SpawnedPlaceables;
         [DataMember(Name = "self_buffs")]
         public System.Collections.Generic.List<PlaceableSelfBuffChance>? SelfBuffs;
+        [DataMember(Name = "required_buffs")]
+        public System.Collections.Generic.List<ExtractionBuffRequirement>? RequiredBuffs;
 
         public ExtractionRecipeDesc(
             int Id,
@@ -86,7 +88,8 @@ namespace SpacetimeDB.Types
             bool ShowInProgression,
             EmpirePermission? EmpirePermissionRequired,
             System.Collections.Generic.List<ExtractionSpawnedPlaceable>? SpawnedPlaceables,
-            System.Collections.Generic.List<PlaceableSelfBuffChance>? SelfBuffs
+            System.Collections.Generic.List<PlaceableSelfBuffChance>? SelfBuffs,
+            System.Collections.Generic.List<ExtractionBuffRequirement>? RequiredBuffs
         )
         {
             this.Id = Id;
@@ -113,6 +116,7 @@ namespace SpacetimeDB.Types
             this.EmpirePermissionRequired = EmpirePermissionRequired;
             this.SpawnedPlaceables = SpawnedPlaceables;
             this.SelfBuffs = SelfBuffs;
+            this.RequiredBuffs = RequiredBuffs;
         }
 
         public ExtractionRecipeDesc()

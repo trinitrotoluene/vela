@@ -37,5 +37,6 @@ namespace SpacetimeDB.Types
         PremiumBuilding,
         OneWayWaystone,
         RegionalBank,
+        Infrastructure,
     }
 }

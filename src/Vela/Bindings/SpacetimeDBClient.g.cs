@@ -91,6 +91,7 @@ namespace SpacetimeDB.Types
             AddTable(CombatDimensionState = new(conn));
             AddTable(CombatImmunityState = new(conn));
             AddTable(CombatState = new(conn));
+            AddTable(CompendiumResourceBiomes = new(conn));
             AddTable(ConstructionRecipeDesc = new(conn));
             AddTable(ContributionLootDesc = new(conn));
             AddTable(ContributionState = new(conn));
@@ -148,6 +149,7 @@ namespace SpacetimeDB.Types
             AddTable(EnemyScalingDesc = new(conn));
             AddTable(EnemyState = new(conn));
             AddTable(EntityAttackStartEvent = new(conn));
+            AddTable(EnvironmentDamageEvent = new(conn));
             AddTable(EnvironmentDebuffDesc = new(conn));
             AddTable(EquipmentDesc = new(conn));
             AddTable(EquipmentPresetKnowledgeDesc = new(conn));
@@ -174,6 +176,7 @@ namespace SpacetimeDB.Types
             AddTable(HerdState = new(conn));
             AddTable(HexiteExchangeEntryDesc = new(conn));
             AddTable(IdentityRole = new(conn));
+            AddTable(InfrastructureFuelState = new(conn));
             AddTable(InterModuleMessage = new(conn));
             AddTable(InterModuleMessageV2 = new(conn));
             AddTable(InterModuleMessageV3 = new(conn));
@@ -916,6 +919,7 @@ namespace SpacetimeDB.Types
             new QueryBuilder().From.CombatDimensionState().ToSql(),
             new QueryBuilder().From.CombatImmunityState().ToSql(),
             new QueryBuilder().From.CombatState().ToSql(),
+            new QueryBuilder().From.CompendiumResourceBiomes().ToSql(),
             new QueryBuilder().From.ConstructionRecipeDesc().ToSql(),
             new QueryBuilder().From.ContributionLootDesc().ToSql(),
             new QueryBuilder().From.ContributionState().ToSql(),
@@ -973,6 +977,7 @@ namespace SpacetimeDB.Types
             new QueryBuilder().From.EnemyScalingDesc().ToSql(),
             new QueryBuilder().From.EnemyState().ToSql(),
             new QueryBuilder().From.EntityAttackStartEvent().ToSql(),
+            new QueryBuilder().From.EnvironmentDamageEvent().ToSql(),
             new QueryBuilder().From.EnvironmentDebuffDesc().ToSql(),
             new QueryBuilder().From.EquipmentDesc().ToSql(),
             new QueryBuilder().From.EquipmentPresetKnowledgeDesc().ToSql(),
@@ -999,6 +1004,7 @@ namespace SpacetimeDB.Types
             new QueryBuilder().From.HerdState().ToSql(),
             new QueryBuilder().From.HexiteExchangeEntryDesc().ToSql(),
             new QueryBuilder().From.IdentityRole().ToSql(),
+            new QueryBuilder().From.InfrastructureFuelState().ToSql(),
             new QueryBuilder().From.InterModuleMessage().ToSql(),
             new QueryBuilder().From.InterModuleMessageV2().ToSql(),
             new QueryBuilder().From.InterModuleMessageV3().ToSql(),
@@ -1251,6 +1257,7 @@ namespace SpacetimeDB.Types
         public global::SpacetimeDB.Table<CombatDimensionState, CombatDimensionStateCols, CombatDimensionStateIxCols> CombatDimensionState() => new("combat_dimension_state", new CombatDimensionStateCols("combat_dimension_state"), new CombatDimensionStateIxCols("combat_dimension_state"));
         public global::SpacetimeDB.Table<CombatImmunityState, CombatImmunityStateCols, CombatImmunityStateIxCols> CombatImmunityState() => new("combat_immunity_state", new CombatImmunityStateCols("combat_immunity_state"), new CombatImmunityStateIxCols("combat_immunity_state"));
         public global::SpacetimeDB.Table<CombatState, CombatStateCols, CombatStateIxCols> CombatState() => new("combat_state", new CombatStateCols("combat_state"), new CombatStateIxCols("combat_state"));
+        public global::SpacetimeDB.Table<CompendiumResourceBiome, CompendiumResourceBiomesCols, CompendiumResourceBiomesIxCols> CompendiumResourceBiomes() => new("compendium_resource_biomes", new CompendiumResourceBiomesCols("compendium_resource_biomes"), new CompendiumResourceBiomesIxCols("compendium_resource_biomes"));
         public global::SpacetimeDB.Table<ConstructionRecipeDesc, ConstructionRecipeDescCols, ConstructionRecipeDescIxCols> ConstructionRecipeDesc() => new("construction_recipe_desc", new ConstructionRecipeDescCols("construction_recipe_desc"), new ConstructionRecipeDescIxCols("construction_recipe_desc"));
         public global::SpacetimeDB.Table<ContributionLootDesc, ContributionLootDescCols, ContributionLootDescIxCols> ContributionLootDesc() => new("contribution_loot_desc", new ContributionLootDescCols("contribution_loot_desc"), new ContributionLootDescIxCols("contribution_loot_desc"));
         public global::SpacetimeDB.Table<ContributionState, ContributionStateCols, ContributionStateIxCols> ContributionState() => new("contribution_state", new ContributionStateCols("contribution_state"), new ContributionStateIxCols("contribution_state"));
@@ -1308,6 +1315,7 @@ namespace SpacetimeDB.Types
         public global::SpacetimeDB.Table<EnemyScalingDesc, EnemyScalingDescCols, EnemyScalingDescIxCols> EnemyScalingDesc() => new("enemy_scaling_desc", new EnemyScalingDescCols("enemy_scaling_desc"), new EnemyScalingDescIxCols("enemy_scaling_desc"));
         public global::SpacetimeDB.Table<EnemyState, EnemyStateCols, EnemyStateIxCols> EnemyState() => new("enemy_state", new EnemyStateCols("enemy_state"), new EnemyStateIxCols("enemy_state"));
         public global::SpacetimeDB.Table<EntityAttackStartEvent, EntityAttackStartEventCols, EntityAttackStartEventIxCols> EntityAttackStartEvent() => new("entity_attack_start_event", new EntityAttackStartEventCols("entity_attack_start_event"), new EntityAttackStartEventIxCols("entity_attack_start_event"));
+        public global::SpacetimeDB.Table<EnvironmentDamageEvent, EnvironmentDamageEventCols, EnvironmentDamageEventIxCols> EnvironmentDamageEvent() => new("environment_damage_event", new EnvironmentDamageEventCols("environment_damage_event"), new EnvironmentDamageEventIxCols("environment_damage_event"));
         public global::SpacetimeDB.Table<EnvironmentDebuffDesc, EnvironmentDebuffDescCols, EnvironmentDebuffDescIxCols> EnvironmentDebuffDesc() => new("environment_debuff_desc", new EnvironmentDebuffDescCols("environment_debuff_desc"), new EnvironmentDebuffDescIxCols("environment_debuff_desc"));
         public global::SpacetimeDB.Table<EquipmentDesc, EquipmentDescCols, EquipmentDescIxCols> EquipmentDesc() => new("equipment_desc", new EquipmentDescCols("equipment_desc"), new EquipmentDescIxCols("equipment_desc"));
         public global::SpacetimeDB.Table<EquipmentPresetKnowledgeDesc, EquipmentPresetKnowledgeDescCols, EquipmentPresetKnowledgeDescIxCols> EquipmentPresetKnowledgeDesc() => new("equipment_preset_knowledge_desc", new EquipmentPresetKnowledgeDescCols("equipment_preset_knowledge_desc"), new EquipmentPresetKnowledgeDescIxCols("equipment_preset_knowledge_desc"));
@@ -1334,6 +1342,7 @@ namespace SpacetimeDB.Types
         public global::SpacetimeDB.Table<HerdState, HerdStateCols, HerdStateIxCols> HerdState() => new("herd_state", new HerdStateCols("herd_state"), new HerdStateIxCols("herd_state"));
         public global::SpacetimeDB.Table<HexiteExchangeEntryDesc, HexiteExchangeEntryDescCols, HexiteExchangeEntryDescIxCols> HexiteExchangeEntryDesc() => new("hexite_exchange_entry_desc", new HexiteExchangeEntryDescCols("hexite_exchange_entry_desc"), new HexiteExchangeEntryDescIxCols("hexite_exchange_entry_desc"));
         public global::SpacetimeDB.Table<IdentityRole, IdentityRoleCols, IdentityRoleIxCols> IdentityRole() => new("identity_role", new IdentityRoleCols("identity_role"), new IdentityRoleIxCols("identity_role"));
+        public global::SpacetimeDB.Table<InfrastructureFuelState, InfrastructureFuelStateCols, InfrastructureFuelStateIxCols> InfrastructureFuelState() => new("infrastructure_fuel_state", new InfrastructureFuelStateCols("infrastructure_fuel_state"), new InfrastructureFuelStateIxCols("infrastructure_fuel_state"));
         public global::SpacetimeDB.Table<InterModuleMessage, InterModuleMessageCols, InterModuleMessageIxCols> InterModuleMessage() => new("inter_module_message", new InterModuleMessageCols("inter_module_message"), new InterModuleMessageIxCols("inter_module_message"));
         public global::SpacetimeDB.Table<InterModuleMessageV2, InterModuleMessageV2Cols, InterModuleMessageV2IxCols> InterModuleMessageV2() => new("inter_module_message_v2", new InterModuleMessageV2Cols("inter_module_message_v2"), new InterModuleMessageV2IxCols("inter_module_message_v2"));
         public global::SpacetimeDB.Table<InterModuleMessageV3, InterModuleMessageV3Cols, InterModuleMessageV3IxCols> InterModuleMessageV3() => new("inter_module_message_v3", new InterModuleMessageV3Cols("inter_module_message_v3"), new InterModuleMessageV3IxCols("inter_module_message_v3"));
@@ -2055,6 +2064,7 @@ namespace SpacetimeDB.Types
                 Reducer.ImportWindParamsDesc args => Reducers.InvokeImportWindParamsDesc(eventContext, args),
                 Reducer.ImportWorldRegionNameState args => Reducers.InvokeImportWorldRegionNameState(eventContext, args),
                 Reducer.ImportWorldRegionState args => Reducers.InvokeImportWorldRegionState(eventContext, args),
+                Reducer.InfrastructureRefuel args => Reducers.InvokeInfrastructureRefuel(eventContext, args),
                 Reducer.InitRegionInfo args => Reducers.InvokeInitRegionInfo(eventContext, args),
                 Reducer.InsertDeveloperIdentity args => Reducers.InvokeInsertDeveloperIdentity(eventContext, args),
                 Reducer.InsertResourcesLog args => Reducers.InvokeInsertResourcesLog(eventContext, args),
@@ -2112,6 +2122,8 @@ namespace SpacetimeDB.Types
                 Reducer.PillarShapingPlacePillarStart args => Reducers.InvokePillarShapingPlacePillarStart(eventContext, args),
                 Reducer.PlaceableInteract args => Reducers.InvokePlaceableInteract(eventContext, args),
                 Reducer.PlaceableInteractStart args => Reducers.InvokePlaceableInteractStart(eventContext, args),
+                Reducer.PlaceableMassPlace args => Reducers.InvokePlaceableMassPlace(eventContext, args),
+                Reducer.PlaceableMassPlaceStart args => Reducers.InvokePlaceableMassPlaceStart(eventContext, args),
                 Reducer.PlaceablePlace args => Reducers.InvokePlaceablePlace(eventContext, args),
                 Reducer.PlaceablePlaceStart args => Reducers.InvokePlaceablePlaceStart(eventContext, args),
                 Reducer.PlayerActionCancel args => Reducers.InvokePlayerActionCancel(eventContext, args),
