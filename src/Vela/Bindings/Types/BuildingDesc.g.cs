@@ -59,6 +59,18 @@ namespace SpacetimeDB.Types
         public bool NotDeconstructible;
         [DataMember(Name = "destroy_on_unclaim")]
         public bool DestroyOnUnclaim;
+        [DataMember(Name = "infrastructure_radius")]
+        public int InfrastructureRadius;
+        [DataMember(Name = "infrastructure_placeable_interaction_ids")]
+        public System.Collections.Generic.List<int>? InfrastructurePlaceableInteractionIds;
+        [DataMember(Name = "infrastructure_max_fuel")]
+        public float InfrastructureMaxFuel;
+        [DataMember(Name = "infrastructure_fuel_drain_per_hour")]
+        public float InfrastructureFuelDrainPerHour;
+        [DataMember(Name = "infrastructure_fuels")]
+        public System.Collections.Generic.List<InfrastructureFuel>? InfrastructureFuels;
+        [DataMember(Name = "infrastructure_fuel_label")]
+        public string InfrastructureFuelLabel;
 
         public BuildingDesc(
             int Id,
@@ -83,7 +95,13 @@ namespace SpacetimeDB.Types
             bool ShowInCompendium,
             bool IsRuins,
             bool NotDeconstructible,
-            bool DestroyOnUnclaim
+            bool DestroyOnUnclaim,
+            int InfrastructureRadius,
+            System.Collections.Generic.List<int>? InfrastructurePlaceableInteractionIds,
+            float InfrastructureMaxFuel,
+            float InfrastructureFuelDrainPerHour,
+            System.Collections.Generic.List<InfrastructureFuel>? InfrastructureFuels,
+            string InfrastructureFuelLabel
         )
         {
             this.Id = Id;
@@ -109,6 +127,12 @@ namespace SpacetimeDB.Types
             this.IsRuins = IsRuins;
             this.NotDeconstructible = NotDeconstructible;
             this.DestroyOnUnclaim = DestroyOnUnclaim;
+            this.InfrastructureRadius = InfrastructureRadius;
+            this.InfrastructurePlaceableInteractionIds = InfrastructurePlaceableInteractionIds;
+            this.InfrastructureMaxFuel = InfrastructureMaxFuel;
+            this.InfrastructureFuelDrainPerHour = InfrastructureFuelDrainPerHour;
+            this.InfrastructureFuels = InfrastructureFuels;
+            this.InfrastructureFuelLabel = InfrastructureFuelLabel;
         }
 
         public BuildingDesc()
@@ -119,6 +143,7 @@ namespace SpacetimeDB.Types
             this.ModelAssetName = "";
             this.IconAssetName = "";
             this.Footprint = new();
+            this.InfrastructureFuelLabel = "";
         }
     }
 }

@@ -63,6 +63,8 @@ namespace SpacetimeDB.Types
         public bool CannotStoreInBuildings;
         [DataMember(Name = "cannot_store_in_deployables")]
         public bool CannotStoreInDeployables;
+        [DataMember(Name = "cannot_list_on_marketplace")]
+        public bool CannotListOnMarketplace;
 
         public CargoDesc(
             int Id,
@@ -89,7 +91,8 @@ namespace SpacetimeDB.Types
             Rarity Rarity,
             bool NotPickupable,
             bool CannotStoreInBuildings,
-            bool CannotStoreInDeployables
+            bool CannotStoreInDeployables,
+            bool CannotListOnMarketplace
         )
         {
             this.Id = Id;
@@ -117,6 +120,7 @@ namespace SpacetimeDB.Types
             this.NotPickupable = NotPickupable;
             this.CannotStoreInBuildings = CannotStoreInBuildings;
             this.CannotStoreInDeployables = CannotStoreInDeployables;
+            this.CannotListOnMarketplace = CannotListOnMarketplace;
         }
 
         public CargoDesc()

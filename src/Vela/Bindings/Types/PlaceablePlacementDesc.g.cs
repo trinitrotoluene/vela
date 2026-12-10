@@ -67,6 +67,14 @@ namespace SpacetimeDB.Types
         public System.Collections.Generic.List<PlaceableSelfBuffChance>? SelfBuffs;
         [DataMember(Name = "acceptable_pavements")]
         public System.Collections.Generic.List<int>? AcceptablePavements;
+        [DataMember(Name = "acceptable_river_platforms")]
+        public System.Collections.Generic.List<int>? AcceptableRiverPlatforms;
+        [DataMember(Name = "mass_placeable")]
+        public bool MassPlaceable;
+        [DataMember(Name = "mass_place_level_requirements")]
+        public System.Collections.Generic.List<LevelRequirement>? MassPlaceLevelRequirements;
+        [DataMember(Name = "mass_place_required_knowledges")]
+        public System.Collections.Generic.List<int>? MassPlaceRequiredKnowledges;
 
         public PlaceablePlacementDesc(
             int Id,
@@ -95,7 +103,11 @@ namespace SpacetimeDB.Types
             System.Collections.Generic.List<int> Buildings,
             int RecipePerformanceId,
             System.Collections.Generic.List<PlaceableSelfBuffChance>? SelfBuffs,
-            System.Collections.Generic.List<int>? AcceptablePavements
+            System.Collections.Generic.List<int>? AcceptablePavements,
+            System.Collections.Generic.List<int>? AcceptableRiverPlatforms,
+            bool MassPlaceable,
+            System.Collections.Generic.List<LevelRequirement>? MassPlaceLevelRequirements,
+            System.Collections.Generic.List<int>? MassPlaceRequiredKnowledges
         )
         {
             this.Id = Id;
@@ -125,6 +137,10 @@ namespace SpacetimeDB.Types
             this.RecipePerformanceId = RecipePerformanceId;
             this.SelfBuffs = SelfBuffs;
             this.AcceptablePavements = AcceptablePavements;
+            this.AcceptableRiverPlatforms = AcceptableRiverPlatforms;
+            this.MassPlaceable = MassPlaceable;
+            this.MassPlaceLevelRequirements = MassPlaceLevelRequirements;
+            this.MassPlaceRequiredKnowledges = MassPlaceRequiredKnowledges;
         }
 
         public PlaceablePlacementDesc()

@@ -63,6 +63,7 @@ namespace SpacetimeDB.Types
         public global::SpacetimeDB.Col<ItemDesc, Rarity> Rarity { get; }
         public global::SpacetimeDB.Col<ItemDesc, bool> CompendiumEntry { get; }
         public global::SpacetimeDB.Col<ItemDesc, int> ItemListId { get; }
+        public global::SpacetimeDB.Col<ItemDesc, bool> CannotListOnMarketplace { get; }
 
         public ItemDescCols(string tableName)
         {
@@ -80,6 +81,7 @@ namespace SpacetimeDB.Types
             Rarity = new global::SpacetimeDB.Col<ItemDesc, Rarity>(tableName, "rarity");
             CompendiumEntry = new global::SpacetimeDB.Col<ItemDesc, bool>(tableName, "compendium_entry");
             ItemListId = new global::SpacetimeDB.Col<ItemDesc, int>(tableName, "item_list_id");
+            CannotListOnMarketplace = new global::SpacetimeDB.Col<ItemDesc, bool>(tableName, "cannot_list_on_marketplace");
         }
     }
 
