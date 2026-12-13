@@ -243,6 +243,73 @@ public class DescriptorMapperTests
     }
 
     [Fact]
+    public void ConstructionRecipeDesc_KeepsItemsAndCargoApartWithClaimTech()
+    {
+        // Cooking Station as the game ships it: items and cargo in separate lists, gated on a claim tech.
+        var mapped = new ConstructionRecipeDescMapper().Map(new ConstructionRecipeDesc
+        {
+            Id = 1009, Name = "Cooking Station", TimeRequirement = 2f, StaminaRequirement = 0.75f, ConsumedBuilding = 0,
+            RequiredInteriorTier = -1,
+            LevelRequirements = [new SpacetimeDB.Types.LevelRequirement { SkillId = 15, Level = 1 }],
+            ToolRequirements = [new SdkToolRequirement { ToolType = 14, Level = 1, Power = 1 }],
+            ConsumedItemStacks = [new InputItemStack { ItemId = 1050001, Quantity = 5, ItemType = ItemType.Item, DiscoveryScore = 1, ConsumptionChance = 1 }],
+            ConsumedCargoStacks =
+            [
+                new InputItemStack { ItemId = 1000, Quantity = 1, ItemType = ItemType.Cargo, DiscoveryScore = 1, ConsumptionChance = 1 },
+                new InputItemStack { ItemId = 2000, Quantity = 1, ItemType = ItemType.Cargo, DiscoveryScore = 1, ConsumptionChance = 1 },
+            ],
+            ConsumedShards = 0,
+            ExperiencePerProgress = [new ExperienceStackF32 { SkillId = 15, Quantity = 1.4f }],
+            DiscoveryTriggers = [1365060029], RequiredKnowledges = [], RequiredClaimTechIds = [254714033],
+            FullDiscoveryScore = 1, ToolMeshIndex = 0, BuildingDescriptionId = 1013, RequiredPavingTier = -1,
+            ActionsRequired = 50, InstantlyBuilt = false, RecipePerformanceId = 538,
+        });
+
+        Assert.Equal("1009", mapped.Id);
+        Assert.Equal(1013, mapped.BuildingDescriptionId);
+        Assert.Equal(50, mapped.ActionsRequired);
+        Assert.Equal([254714033], mapped.RequiredClaimTechIds);
+        Assert.Equal(new Vela.Events.ToolRequirement(14, 1, 1), Assert.Single(mapped.ToolRequirements));
+        Assert.Equal(new BitcraftExperienceStack(15, 1.4f), Assert.Single(mapped.ExperiencePerProgress));
+        Assert.Equal(
+            "[{\"ItemId\":\"1050001\",\"Quantity\":5,\"ItemType\":\"item\"}]",
+            JsonSerializer.Serialize(mapped.ConsumedItemStacks, JsonOptions));
+        Assert.Equal(
+            "[{\"ItemId\":\"1000\",\"Quantity\":1,\"ItemType\":\"cargo\"},{\"ItemId\":\"2000\",\"Quantity\":1,\"ItemType\":\"cargo\"}]",
+            JsonSerializer.Serialize(mapped.ConsumedCargoStacks, JsonOptions));
+    }
+
+    [Fact]
+    public void ClaimTechDesc_KeepsInputsRequirementsAndUnlocks()
+    {
+        // Tier 7 Township as the game ships it.
+        var mapped = new ClaimTechDescMapper().Map(new ClaimTechDesc
+        {
+            Id = 315153795, Name = "Tier 7 Township", Description = "Upgrade your township.", Tier = 7,
+            TechType = ClaimTechType.Settlement, SuppliesCost = 13500, ResearchTime = 0,
+            Requirements = [700, 1425977115],
+            Input =
+            [
+                new SdkItemStack { ItemId = 828972621, Quantity = 6750, ItemType = ItemType.Item, Durability = 0 },
+                new SdkItemStack { ItemId = 1160169553, Quantity = 105, ItemType = ItemType.Item, Durability = 0 },
+            ],
+            Members = 0, Area = 11000, Supplies = 354000, XpToMintHexCoin = 0,
+            UnlocksTechs = [800, 1510210914], CannotBeResearched = false, BlockingClaimTechs = [], NotShownInUi = false,
+            DestroyMultiplier = 15f,
+        });
+
+        Assert.Equal("315153795", mapped.Id);
+        Assert.Equal("Settlement", mapped.TechType);
+        Assert.Equal([700, 1425977115], mapped.Requirements);
+        Assert.Equal([800, 1510210914], mapped.UnlocksTechs);
+        Assert.False(mapped.CannotBeResearched);
+        Assert.False(mapped.NotShownInUi);
+        Assert.Equal(
+            "[{\"ItemId\":\"828972621\",\"Quantity\":6750,\"ItemType\":\"item\"},{\"ItemId\":\"1160169553\",\"Quantity\":105,\"ItemType\":\"item\"}]",
+            JsonSerializer.Serialize(mapped.Input, JsonOptions));
+    }
+
+    [Fact]
     public void ResourceDesc_KeepsItemTypeOnYield()
     {
         var row = new ResourceDesc
@@ -318,7 +385,8 @@ public class DescriptorMapperTests
         foreach (var type in new[] { typeof(BitcraftSkillDesc), typeof(BitcraftToolTypeDesc), typeof(BitcraftBuildingTypeDesc), typeof(BitcraftToolDesc),
             typeof(BitcraftExtractionRecipe), typeof(BitcraftSecondaryKnowledgeDesc), typeof(BitcraftResourceDesc),
             typeof(BitcraftDeployableDesc), typeof(BitcraftItemConversionRecipe), typeof(BitcraftTravelerTradeOrder), typeof(BitcraftEnemyDesc),
-            typeof(BitcraftPlaceableDesc), typeof(BitcraftPlaceablePlacementDesc), typeof(BitcraftPlaceableGrowthDesc), typeof(BitcraftPlaceableInteractionDesc) })
+            typeof(BitcraftPlaceableDesc), typeof(BitcraftPlaceablePlacementDesc), typeof(BitcraftPlaceableGrowthDesc), typeof(BitcraftPlaceableInteractionDesc),
+            typeof(BitcraftConstructionRecipeDesc), typeof(BitcraftClaimTechDesc) })
         {
             Assert.Contains(type, BitcraftEventBase.PostgresTypes);
             Assert.NotNull(db.Model.FindEntityType(type));

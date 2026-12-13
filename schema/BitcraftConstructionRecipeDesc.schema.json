@@ -1,0 +1,150 @@
+{
+  "type": "object",
+  "properties": {
+    "Name": {
+      "type": "string"
+    },
+    "BuildingDescriptionId": {
+      "type": "integer"
+    },
+    "TimeRequirement": {
+      "type": "number"
+    },
+    "StaminaRequirement": {
+      "type": "number"
+    },
+    "ActionsRequired": {
+      "type": "integer"
+    },
+    "InstantlyBuilt": {
+      "type": "boolean"
+    },
+    "LevelRequirements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "SkillId": {
+            "type": "integer"
+          },
+          "Level": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "SkillId",
+          "Level"
+        ]
+      }
+    },
+    "ToolRequirements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ToolType": {
+            "type": "integer"
+          },
+          "Level": {
+            "type": "integer"
+          },
+          "Power": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "ToolType",
+          "Level",
+          "Power"
+        ]
+      }
+    },
+    "ConsumedItemStacks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ItemId": {
+            "type": "string"
+          },
+          "Quantity": {
+            "type": "integer"
+          },
+          "ItemType": {
+            "enum": [
+              "item",
+              "cargo"
+            ]
+          }
+        },
+        "required": [
+          "ItemId",
+          "Quantity",
+          "ItemType"
+        ]
+      }
+    },
+    "ConsumedCargoStacks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/properties/ConsumedItemStacks/items"
+      }
+    },
+    "ConsumedBuilding": {
+      "type": "integer"
+    },
+    "RequiredKnowledges": {
+      "type": "array",
+      "items": {
+        "type": "integer"
+      }
+    },
+    "RequiredClaimTechIds": {
+      "type": "array",
+      "items": {
+        "type": "integer"
+      }
+    },
+    "ExperiencePerProgress": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "SkillId": {
+            "type": "integer"
+          },
+          "Quantity": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "SkillId",
+          "Quantity"
+        ]
+      }
+    },
+    "Id": {
+      "type": "string"
+    },
+    "Module": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "Name",
+    "BuildingDescriptionId",
+    "TimeRequirement",
+    "StaminaRequirement",
+    "ActionsRequired",
+    "InstantlyBuilt",
+    "LevelRequirements",
+    "ToolRequirements",
+    "ConsumedItemStacks",
+    "ConsumedCargoStacks",
+    "ConsumedBuilding",
+    "RequiredKnowledges",
+    "RequiredClaimTechIds",
+    "ExperiencePerProgress",
+    "Id"
+  ]
+}

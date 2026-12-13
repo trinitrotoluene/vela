@@ -134,10 +134,28 @@ namespace Vela.Migrations
                         .HasColumnType("text")
                         .HasColumnName("id");
 
+                    b.Property<bool>("CannotBeResearched")
+                        .HasColumnType("boolean")
+                        .HasColumnName("cannot_be_researched");
+
+                    b.Property<string>("Input")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("input");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("text")
                         .HasColumnName("name");
+
+                    b.Property<bool>("NotShownInUi")
+                        .HasColumnType("boolean")
+                        .HasColumnName("not_shown_in_ui");
+
+                    b.Property<string>("Requirements")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("requirements");
 
                     b.Property<string>("TechType")
                         .IsRequired()
@@ -148,10 +166,91 @@ namespace Vela.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("tier");
 
+                    b.Property<string>("UnlocksTechs")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("unlocks_techs");
+
                     b.HasKey("Id")
                         .HasName("pk_bitcraft_claim_tech_desc");
 
                     b.ToTable("bitcraft_claim_tech_desc", (string)null);
+                });
+
+            modelBuilder.Entity("Vela.Events.BitcraftConstructionRecipeDesc", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("text")
+                        .HasColumnName("id");
+
+                    b.Property<int>("ActionsRequired")
+                        .HasColumnType("integer")
+                        .HasColumnName("actions_required");
+
+                    b.Property<int>("BuildingDescriptionId")
+                        .HasColumnType("integer")
+                        .HasColumnName("building_description_id");
+
+                    b.Property<int>("ConsumedBuilding")
+                        .HasColumnType("integer")
+                        .HasColumnName("consumed_building");
+
+                    b.Property<string>("ConsumedCargoStacks")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("consumed_cargo_stacks");
+
+                    b.Property<string>("ConsumedItemStacks")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("consumed_item_stacks");
+
+                    b.Property<string>("ExperiencePerProgress")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("experience_per_progress");
+
+                    b.Property<bool>("InstantlyBuilt")
+                        .HasColumnType("boolean")
+                        .HasColumnName("instantly_built");
+
+                    b.Property<string>("LevelRequirements")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("level_requirements");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("name");
+
+                    b.Property<string>("RequiredClaimTechIds")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("required_claim_tech_ids");
+
+                    b.Property<string>("RequiredKnowledges")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("required_knowledges");
+
+                    b.Property<float>("StaminaRequirement")
+                        .HasColumnType("real")
+                        .HasColumnName("stamina_requirement");
+
+                    b.Property<float>("TimeRequirement")
+                        .HasColumnType("real")
+                        .HasColumnName("time_requirement");
+
+                    b.Property<string>("ToolRequirements")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("tool_requirements");
+
+                    b.HasKey("Id")
+                        .HasName("pk_bitcraft_construction_recipe_desc");
+
+                    b.ToTable("bitcraft_construction_recipe_desc", (string)null);
                 });
 
             modelBuilder.Entity("Vela.Events.BitcraftDeployableDesc", b =>
