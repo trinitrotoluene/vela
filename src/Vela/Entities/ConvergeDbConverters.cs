@@ -307,6 +307,15 @@ public static class ConvergeDbConverters
         Module = module,
         Name = e.Name,
         ShardTreasury = e.ShardTreasury,
+        CapitalBuildingEntityId = ulong.Parse(e.CapitalBuildingEntityId),
+    };
+
+    public static ConvergeEmpireSettlementState ToConverge(BitcraftEmpireSettlementState e, string module) => new()
+    {
+        EntityId = NumericId(e.Id),
+        Module = module,
+        ClaimEntityId = ulong.Parse(e.ClaimEntityId),
+        EmpireEntityId = ulong.Parse(e.EmpireEntityId),
     };
 
     public static ConvergeSignedInPlayerState ToConverge(BitcraftSignedInPlayerState e, string module) => new()

@@ -241,4 +241,30 @@ public class ConvergeDbStateMappingTests
              converged.InventoryPermission, converged.BuildPermission, converged.OfficerPermission,
              converged.CoOwnerPermission));
     }
+
+    [Fact]
+    public void Empire_KeepsItsCapitalBuilding()
+    {
+        // The capital is a ulong beside the empire's own id: dropped or swapped, every empire would
+        // name the wrong capital, or none.
+        var converged = ConvergeDbConverters.ToConverge(new EmpireStateMapper().Map(new EmpireState
+        {
+            EntityId = 5, CapitalBuildingEntityId = 8, Name = "Ann's", ShardTreasury = 3,
+        }), "bitcraft-live-3");
+
+        Assert.Equal((5UL, 8UL), (EntityId.ToULong(converged.EntityId), converged.CapitalBuildingEntityId));
+    }
+
+    [Fact]
+    public void EmpireSettlement_IsKeyedByItsBuildingAndKeepsClaimAndEmpireApart()
+    {
+        // Three ulongs: a swap would compile and quietly align claims with the wrong empires.
+        var converged = ConvergeDbConverters.ToConverge(new EmpireSettlementStateMapper().Map(new EmpireSettlementState
+        {
+            BuildingEntityId = 5, ClaimEntityId = 8, EmpireEntityId = 42, ChunkIndex = 7,
+        }), "bitcraft-live-3");
+
+        Assert.Equal((5UL, 8UL, 42UL),
+            (EntityId.ToULong(converged.EntityId), converged.ClaimEntityId, converged.EmpireEntityId));
+    }
 }

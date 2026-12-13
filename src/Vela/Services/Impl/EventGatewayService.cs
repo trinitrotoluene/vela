@@ -256,6 +256,12 @@ ON p.entity_id = s.entity_id
       "SELECT * FROM deployable_state_v2",
       // Who belongs to which claim: a row per membership. Small next to the large per-region tables, so read whole.
       "SELECT * FROM claim_member_state",
+      // The claims aligned with an empire: at most a row per claim, so small. Joined to this
+      // region's claims (by claim_state's primary key), as empire_state is: if the empire tables
+      // are the same in every region, each row is then written by the claim's own region only.
+      @"SELECT es.* FROM empire_settlement_state es
+        JOIN claim_state c
+          ON c.entity_id = es.claim_entity_id",
       // Only the players signed in to the region right now, so small, and read whole.
       "SELECT * FROM signed_in_player_state",
       // Passive crafts (kilns, looms): one row per craft, like progressive_action_state, read whole.

@@ -4,6 +4,7 @@ namespace Vela.Events
   public record BitcraftEmpireState(
     string Id,
     string Name,
-    int ShardTreasury
+    int ShardTreasury,
+    string CapitalBuildingEntityId
   ) : BitcraftEventBase(Id);
 }
