@@ -10,7 +10,8 @@ namespace Vela.Mappers
     ) => new(
         Id: entity.EntityId.ToString(),
         Name: entity.Name,
-        ShardTreasury: (int)entity.ShardTreasury
+        ShardTreasury: (int)entity.ShardTreasury,
+        CapitalBuildingEntityId: entity.CapitalBuildingEntityId.ToString()
       );
   }
 }

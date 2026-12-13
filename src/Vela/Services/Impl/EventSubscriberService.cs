@@ -163,6 +163,8 @@ public class EventSubscriberService : IEventSubscriber
         await _convergeWriter.AssertAsync(ConvergeDbConverters.ToConverge((BitcraftDeployableState)e, m)),
       [typeof(BitcraftClaimMemberState)] = async (e, m) =>
         await _convergeWriter.AssertAsync(ConvergeDbConverters.ToConverge((BitcraftClaimMemberState)e, m)),
+      [typeof(BitcraftEmpireSettlementState)] = async (e, m) =>
+        await _convergeWriter.AssertAsync(ConvergeDbConverters.ToConverge((BitcraftEmpireSettlementState)e, m)),
       [typeof(BitcraftSignedInPlayerState)] = async (e, m) =>
         await _convergeWriter.AssertAsync(ConvergeDbConverters.ToConverge((BitcraftSignedInPlayerState)e, m)),
       [typeof(BitcraftPassiveCraft)] = async (e, m) =>
@@ -231,6 +233,8 @@ public class EventSubscriberService : IEventSubscriber
         await _convergeWriter.RetractAsync<ConvergeDeployableState>(Convergence.Client.EntityId.FromULong(ulong.Parse(e.Id))),
       [typeof(BitcraftClaimMemberState)] = async (e, m) =>
         await _convergeWriter.RetractAsync<ConvergeClaimMemberState>(Convergence.Client.EntityId.FromULong(ulong.Parse(e.Id))),
+      [typeof(BitcraftEmpireSettlementState)] = async (e, m) =>
+        await _convergeWriter.RetractAsync<ConvergeEmpireSettlementState>(Convergence.Client.EntityId.FromULong(ulong.Parse(e.Id))),
       [typeof(BitcraftSignedInPlayerState)] = async (e, m) =>
         await _convergeWriter.RetractAsync<ConvergeSignedInPlayerState>(Convergence.Client.EntityId.FromULong(ulong.Parse(e.Id))),
       [typeof(BitcraftPassiveCraft)] = async (e, m) =>
@@ -298,6 +302,8 @@ public class EventSubscriberService : IEventSubscriber
         await batch.AssertAsync(_convergeWriter.GetKind<ConvergeDeployableState>(), ConvergeDbConverters.ToConverge((BitcraftDeployableState)e, m)),
       [typeof(BitcraftClaimMemberState)] = async (batch, e, m) =>
         await batch.AssertAsync(_convergeWriter.GetKind<ConvergeClaimMemberState>(), ConvergeDbConverters.ToConverge((BitcraftClaimMemberState)e, m)),
+      [typeof(BitcraftEmpireSettlementState)] = async (batch, e, m) =>
+        await batch.AssertAsync(_convergeWriter.GetKind<ConvergeEmpireSettlementState>(), ConvergeDbConverters.ToConverge((BitcraftEmpireSettlementState)e, m)),
       [typeof(BitcraftSignedInPlayerState)] = async (batch, e, m) =>
         await batch.AssertAsync(_convergeWriter.GetKind<ConvergeSignedInPlayerState>(), ConvergeDbConverters.ToConverge((BitcraftSignedInPlayerState)e, m)),
       [typeof(BitcraftPassiveCraft)] = async (batch, e, m) =>

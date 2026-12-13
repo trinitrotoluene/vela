@@ -241,4 +241,17 @@ public class ConvergeDbStateMappingTests
              converged.InventoryPermission, converged.BuildPermission, converged.OfficerPermission,
              converged.CoOwnerPermission));
     }
+
+    [Fact]
+    public void EmpireSettlement_IsKeyedByItsBuildingAndKeepsClaimAndEmpireApart()
+    {
+        // Three ulongs: a swap would compile and quietly align claims with the wrong empires.
+        var converged = ConvergeDbConverters.ToConverge(new EmpireSettlementStateMapper().Map(new EmpireSettlementState
+        {
+            BuildingEntityId = 5, ClaimEntityId = 8, EmpireEntityId = 42, ChunkIndex = 7,
+        }), "bitcraft-live-3");
+
+        Assert.Equal((5UL, 8UL, 42UL),
+            (EntityId.ToULong(converged.EntityId), converged.ClaimEntityId, converged.EmpireEntityId));
+    }
 }

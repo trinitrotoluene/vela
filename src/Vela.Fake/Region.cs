@@ -49,6 +49,7 @@ public sealed class Region
     private readonly Table<ConvergeCharacterStatsState> _stats = new();
     private readonly Table<ConvergeDeployableState> _deployables = new();
     private readonly Table<ConvergeClaimMemberState> _claimMembers = new();
+    private readonly Table<ConvergeEmpireSettlementState> _empireSettlements = new();
     private readonly Table<ConvergeSignedInPlayerState> _signedIn = new();
     private readonly Table<ConvergePassiveCraft> _passiveCrafts = new();
     private readonly ITable[] _tables;
@@ -76,6 +77,7 @@ public sealed class Region
             _users, _usernames, _locations, _crafts, _publicCrafts, _chat, _actionLog, _auctions,
             _closedListings, _inventories, _stalls, _orders, _dimensions, _networks, _housing,
             _marketTrades, _stallEvents, _equipment, _presets, _stats, _deployables, _claimMembers,
+            _empireSettlements,
             _signedIn, _passiveCrafts,
         ];
     }
@@ -307,7 +309,17 @@ public sealed class Region
         for (int i = 0; i < 5; i++)
         {
             ulong e = NewId();
-            _empires.Set(e, new ConvergeEmpireState { EntityId = EntityId.FromULong(e), Module = _module, Name = $"Empire {_n}-{i}", ShardTreasury = _rng.Next(50_000) });
+            // Its capital is claim i's town hall; claims i, i+5 and i+10 are aligned with it. Chosen
+            // without the generator, so the rows made after this don't change.
+            ulong capital = i < claims ? _buildingIds[i] : 0;
+            _empires.Set(e, new ConvergeEmpireState { EntityId = EntityId.FromULong(e), Module = _module, Name = $"Empire {_n}-{i}", ShardTreasury = _rng.Next(50_000), CapitalBuildingEntityId = capital });
+            for (int c = i; c < claims && c <= i + 10; c += 5)
+            {
+                _empireSettlements.Set(_buildingIds[c], new ConvergeEmpireSettlementState
+                {
+                    EntityId = EntityId.FromULong(_buildingIds[c]), Module = _module, ClaimEntityId = _claimIds[c], EmpireEntityId = e,
+                });
+            }
             for (int k = 0; k < 4; k++)
             {
                 ulong node = NewId();
