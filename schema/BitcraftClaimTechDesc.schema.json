@@ -10,6 +10,49 @@
     "TechType": {
       "type": "string"
     },
+    "Requirements": {
+      "type": "array",
+      "items": {
+        "type": "integer"
+      }
+    },
+    "Input": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ItemId": {
+            "type": "string"
+          },
+          "Quantity": {
+            "type": "integer"
+          },
+          "ItemType": {
+            "enum": [
+              "item",
+              "cargo"
+            ]
+          }
+        },
+        "required": [
+          "ItemId",
+          "Quantity",
+          "ItemType"
+        ]
+      }
+    },
+    "UnlocksTechs": {
+      "type": "array",
+      "items": {
+        "type": "integer"
+      }
+    },
+    "CannotBeResearched": {
+      "type": "boolean"
+    },
+    "NotShownInUi": {
+      "type": "boolean"
+    },
     "Id": {
       "type": "string"
     },
@@ -21,6 +64,11 @@
     "Name",
     "Tier",
     "TechType",
+    "Requirements",
+    "Input",
+    "UnlocksTechs",
+    "CannotBeResearched",
+    "NotShownInUi",
     "Id"
   ]
 }

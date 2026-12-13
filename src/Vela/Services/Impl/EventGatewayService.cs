@@ -184,6 +184,7 @@ public class EventGatewayService : BackgroundService
       "SELECT * FROM item_list_desc",
       "SELECT * FROM building_desc",
       "SELECT * FROM claim_tech_desc",
+      "SELECT * FROM construction_recipe_desc",
       "SELECT * FROM paving_tile_desc",
       "SELECT * FROM skill_desc",
       "SELECT * FROM tool_type_desc",

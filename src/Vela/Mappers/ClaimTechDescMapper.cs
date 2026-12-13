@@ -11,7 +11,12 @@ namespace Vela.Mappers
         Id: entity.Id.ToString(),
         Name: entity.Name,
         Tier: entity.Tier,
-        TechType: entity.TechType.ToString()
+        TechType: entity.TechType.ToString(),
+        Requirements: [.. entity.Requirements],
+        Input: [.. entity.Input.Select(x => new Vela.Events.ItemStack(ItemId: x.ItemId.ToString(), Quantity: x.Quantity, ItemType: (BitcraftItemType)x.ItemType))],
+        UnlocksTechs: [.. entity.UnlocksTechs],
+        CannotBeResearched: entity.CannotBeResearched,
+        NotShownInUi: entity.NotShownInUi
       );
   }
 }
