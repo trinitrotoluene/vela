@@ -85,6 +85,10 @@ namespace Vela.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("blocks_path");
 
+                    b.Property<bool>("CannotListOnMarketplace")
+                        .HasColumnType("boolean")
+                        .HasColumnName("cannot_list_on_marketplace");
+
                     b.Property<string>("Description")
                         .IsRequired()
                         .HasColumnType("text")
@@ -528,6 +532,10 @@ namespace Vela.Migrations
                     b.Property<string>("Id")
                         .HasColumnType("text")
                         .HasColumnName("id");
+
+                    b.Property<bool>("CannotListOnMarketplace")
+                        .HasColumnType("boolean")
+                        .HasColumnName("cannot_list_on_marketplace");
 
                     b.Property<string>("Description")
                         .IsRequired()
