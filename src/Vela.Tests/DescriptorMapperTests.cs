@@ -310,6 +310,16 @@ public class DescriptorMapperTests
     }
 
     [Fact]
+    public void ItemAndCargoDesc_KeepWhetherTheMarketRefusesThem()
+    {
+        var item = new ItemDesc { Id = 1, Name = "Deed", Description = "", Tag = "Deed", IconAssetName = "", CannotListOnMarketplace = true };
+        var cargo = new CargoDesc { Id = 1, Name = "Shipment", Description = "", Tag = "Shipment", IconAssetName = "", CannotListOnMarketplace = true };
+
+        Assert.True(new ItemDescMapper().Map(item).CannotListOnMarketplace);
+        Assert.True(new CargoItemDescMapper().Map(cargo).CannotListOnMarketplace);
+    }
+
+    [Fact]
     public void ResourceDesc_KeepsItemTypeOnYield()
     {
         var row = new ResourceDesc

@@ -33,6 +33,12 @@
     "BlocksPath": {
       "type": "boolean"
     },
+    "IconAssetName": {
+      "type": "string"
+    },
+    "CannotListOnMarketplace": {
+      "type": "boolean"
+    },
     "Id": {
       "type": "string"
     },
@@ -49,6 +55,8 @@
     "Tag",
     "NotPickupable",
     "BlocksPath",
+    "IconAssetName",
+    "CannotListOnMarketplace",
     "Id"
   ]
 }

@@ -13,7 +13,8 @@ namespace Vela.Events
     int ItemListId,
     bool HasCompendiumEntry,
     string Tag,
-    string IconAssetName
+    string IconAssetName,
+    bool CannotListOnMarketplace
   ) : BitcraftEventBase(Id);
 
   [Postgres]
@@ -27,7 +28,8 @@ namespace Vela.Events
     string Tag,
     bool NotPickupable,
     bool BlocksPath,
-    string IconAssetName
+    string IconAssetName,
+    bool CannotListOnMarketplace
   ) : BitcraftEventBase(Id);
 
   [JsonConverter(typeof(JsonStringEnumConverter))]
