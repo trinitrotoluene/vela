@@ -201,6 +201,8 @@ public class EventGatewayService : BackgroundService
       "SELECT * FROM placeable_placement_desc",
       "SELECT * FROM placeable_growth_desc",
       "SELECT * FROM placeable_interaction_desc",
+      "SELECT * FROM food_desc",
+      "SELECT * FROM terraform_recipe_desc",
       "SELECT * FROM user_state",
       "SELECT * FROM claim_local_state",
       "SELECT * FROM player_username_state",

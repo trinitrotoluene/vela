@@ -1,0 +1,94 @@
+{
+  "type": "object",
+  "properties": {
+    "Hp": {
+      "type": "number"
+    },
+    "UpToHp": {
+      "type": "number"
+    },
+    "Stamina": {
+      "type": "number"
+    },
+    "UpToStamina": {
+      "type": "number"
+    },
+    "Hunger": {
+      "type": "number"
+    },
+    "TeleportationEnergy": {
+      "type": "number"
+    },
+    "ConsumableWhileInCombat": {
+      "type": "boolean"
+    },
+    "AutoConsume": {
+      "type": "boolean"
+    },
+    "Buffs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "BuffId": {
+            "type": "integer"
+          },
+          "Duration": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "BuffId",
+          "Duration"
+        ]
+      }
+    },
+    "OutputItemStacks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ItemId": {
+            "type": "string"
+          },
+          "Quantity": {
+            "type": "integer"
+          },
+          "ItemType": {
+            "enum": [
+              "item",
+              "cargo"
+            ]
+          }
+        },
+        "required": [
+          "ItemId",
+          "Quantity",
+          "ItemType"
+        ]
+      }
+    },
+    "Id": {
+      "type": "string"
+    },
+    "Module": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "Hp",
+    "UpToHp",
+    "Stamina",
+    "UpToStamina",
+    "Hunger",
+    "TeleportationEnergy",
+    "ConsumableWhileInCombat",
+    "AutoConsume",
+    "Buffs",
+    "OutputItemStacks",
+    "Id"
+  ]
+}
