@@ -228,6 +228,9 @@ WHERE l.building_description_id = 405 OR l.building_description_id = 292245080",
 JOIN progressive_action_state s
 ON p.entity_id = s.entity_id
   WHERE s.craft_count > 50",
+      // Who owns each pile of items on the ground. Its contents are in inventory_state. ConvergeDB passes
+      // the two on in no set order, so a reader may see either first.
+      "SELECT * FROM dropped_inventory_state",
       // Every inventory: players' (main, toolbelt, wallet), banks, chests and buildings.
       "SELECT * FROM inventory_state",
       // Where each inventory's owner stands, to place inventories that carry no player id

@@ -129,6 +129,13 @@ public static class ConvergeDbConverters
         TimestampMicros = e.TimestampMicros,
     };
 
+    public static ConvergeDroppedInventoryState ToConverge(BitcraftDroppedInventoryState e, string module) => new()
+    {
+        EntityId = NumericId(e.Id),
+        Module = module,
+        OwnerEntityId = ulong.Parse(e.OwnerEntityId),
+    };
+
     public static ConvergePublicProgressiveAction ToConverge(BitcraftPublicProgressiveAction e, string module) => new()
     {
         EntityId = NumericId(e.Id),
