@@ -11,8 +11,8 @@ against a ConvergeDB without the game. It publishes made-up rows in Vela's contr
 - `MarketTradeEvent` and `BarterStallInventoryEvent` asserted against the region's shared event
   entity, and chat messages asserted then retracted later.
 
-The rows hang together (inventories belong to players, buildings and deployables, buildings to
-claims, orders to stalls, equipment, presets and deployables to players) but carry no game
+The rows hang together (inventories belong to players, buildings, deployables and dropped piles,
+buildings to claims, orders to stalls, equipment, presets and deployables to players) but carry no game
 meaning. Fidelity is low on purpose: the point is volume and lifecycle (bootstrap, churn,
 reconnects), not realistic values.
 
@@ -33,7 +33,7 @@ dotnet run --project src/Vela.Fake -- --regions 1,2 --rate 200 --restart-every 3
 | `--scale` | `10000` | inventories and buildings per region; other kinds are sized from it |
 | `--rate` | `200` | live changes per second per region |
 | `--restart-every` | off | seconds between reconnects, each publishing a fresh snapshot |
-| `--restart-drop` | `0.05` | share of inventories, orders, listings and crafts replaced by new rows in each new snapshot |
+| `--restart-drop` | `0.05` | share of inventories, orders, listings, crafts and piles replaced by new rows in each new snapshot |
 | `--postgres` | off | a VelaDb connection string to fill with descriptors first (see below) |
 
 Production is far larger (millions of `LocationState` and `InventoryState` rows), but Vela's

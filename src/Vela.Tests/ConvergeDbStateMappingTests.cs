@@ -213,6 +213,20 @@ public class ConvergeDbStateMappingTests
     }
 
     [Fact]
+    public void DroppedInventory_IsKeyedByThePileAndKeepsItsOwner()
+    {
+        // Keyed by the pile, which is what its InventoryState row is keyed by too.
+        var converged = ConvergeDbConverters.ToConverge(new DroppedInventoryStateMapper().Map(new DroppedInventoryState
+        {
+            EntityId = 44, OwnerEntityId = 7, ActiveTimerId = 99,
+        }), "bitcraft-live-3");
+
+        Assert.Equal(44UL, EntityId.ToULong(converged.EntityId));
+        Assert.Equal("bitcraft-live-3", converged.Module);
+        Assert.Equal(7UL, converged.OwnerEntityId);
+    }
+
+    [Fact]
     public void Deployable_IsKeyedByItselfAndKeepsItsOwner()
     {
         // Keyed by the deployable, which is what its inventory's OwnerEntityId points at.
