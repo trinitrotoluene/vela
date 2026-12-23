@@ -8,7 +8,8 @@ namespace Vela.Contracts.Entities;
 public partial struct ConvergeDroppedInventoryState
 {
     [Field(0, MaxLength = 128)] public string Module { get; set; }
-    // The player the pile belongs to; 0 once anyone may take it.
+    // The player the pile belongs to now; 0 while anyone may take it. A public pile becomes a player's,
+    // with all it holds, when they add to it or take part of it.
     [Field(1)] public ulong OwnerEntityId { get; set; }
 
     public ReadOnlyMemory<byte> EntityId { get; init; }
