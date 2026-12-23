@@ -270,6 +270,9 @@ ON p.entity_id = s.entity_id
           ON c.entity_id = es.claim_entity_id",
       // Only the players signed in to the region right now, so small, and read whole.
       "SELECT * FROM signed_in_player_state",
+      // Each player's stamina: one row per player, signed in or not. A signed-in player's is rewritten
+      // every second as it refills, and on every swing, craft step or attack.
+      "SELECT * FROM stamina_state",
       // Passive crafts (kilns, looms): one row per craft, like progressive_action_state, read whole.
       "SELECT * FROM passive_craft_state",
       // Event tables

@@ -53,6 +53,7 @@ public sealed class Region
     private readonly Table<ConvergeSignedInPlayerState> _signedIn = new();
     private readonly Table<ConvergePassiveCraft> _passiveCrafts = new();
     private readonly Table<ConvergeDroppedInventoryState> _piles = new();
+    private readonly Table<ConvergeStaminaState> _stamina = new();
     private readonly ITable[] _tables;
 
     // Players, claims and buildings are never removed, so other rows can point at them.
@@ -60,6 +61,8 @@ public sealed class Region
     private readonly List<ulong> _claimIds = new();
     private readonly List<ulong> _buildingIds = new();
     private readonly List<ulong> _stallIds = new();
+
+    private const float MaxStamina = 100;
 
     private long _changes;
     // Sizes the churning tables hover around, so long runs don't drift.
@@ -79,7 +82,7 @@ public sealed class Region
             _closedListings, _inventories, _stalls, _orders, _dimensions, _networks, _housing,
             _marketTrades, _stallEvents, _equipment, _presets, _stats, _deployables, _claimMembers,
             _empireSettlements,
-            _signedIn, _passiveCrafts, _piles,
+            _signedIn, _passiveCrafts, _piles, _stamina,
         ];
     }
 
@@ -187,6 +190,7 @@ public sealed class Region
             _locations.Set(p, Location(p, Coord(), Coord()));
             _equipment.Set(p, new ConvergeEquipmentState { EntityId = EntityId.FromULong(p), Module = _module, Slots = EquipmentSlots() });
             _stats.Set(p, new ConvergeCharacterStatsState { EntityId = EntityId.FromULong(p), Module = _module, Values = Stats() });
+            _stamina.Set(p, new ConvergeStaminaState { EntityId = EntityId.FromULong(p), Module = _module, Stamina = MaxStamina });
             // Up to three presets, the first active; each holds its own gear.
             for (int k = 0, presets = _rng.Next(4); k < presets; k++)
             {
@@ -573,6 +577,16 @@ public sealed class Region
                     await _piles.PutAsync(w, id, next);
                     await _inventories.PutAsync(w, id, inv);
                 }
+                break;
+            }
+            case < 58:
+            {
+                // Players spend stamina in small steps and get it back while they rest; a full one is spent.
+                key = Pick(_players);
+                var row = _stamina[key];
+                bool spend = row.Stamina >= MaxStamina || (row.Stamina > 0 && _rng.Next(2) == 0);
+                float stamina = Math.Clamp(row.Stamina + (spend ? -1.5f : 1.5f), 0, MaxStamina);
+                await _stamina.PutAsync(w, key, row with { Stamina = stamina });
                 break;
             }
             case < 62:

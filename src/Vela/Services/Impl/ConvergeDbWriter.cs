@@ -133,6 +133,7 @@ public class ConvergeDbWriter : IConvergeDbWriter
         await RegisterKindAsync<ConvergeSignedInPlayerState>(ct);
         await RegisterKindAsync<ConvergePassiveCraft>(ct);
         await RegisterKindAsync<ConvergeDroppedInventoryState>(ct);
+        await RegisterKindAsync<ConvergeStaminaState>(ct);
 
         _logger.LogInformation("Registered {Count} entity kinds with ConvergeDB", _kindHandles.Count);
     }
