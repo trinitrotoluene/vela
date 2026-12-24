@@ -16,6 +16,7 @@ namespace Vela.Mappers
           ItemListId: entity.ItemListId,
           HasCompendiumEntry: entity.CompendiumEntry,
           Tag: entity.Tag,
-          IconAssetName: entity.IconAssetName);
+          IconAssetName: entity.IconAssetName,
+          CannotListOnMarketplace: entity.CannotListOnMarketplace);
   }
 }

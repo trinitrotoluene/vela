@@ -169,6 +169,10 @@ public class EventSubscriberService : IEventSubscriber
         await _convergeWriter.AssertAsync(ConvergeDbConverters.ToConverge((BitcraftSignedInPlayerState)e, m)),
       [typeof(BitcraftPassiveCraft)] = async (e, m) =>
         await _convergeWriter.AssertAsync(ConvergeDbConverters.ToConverge((BitcraftPassiveCraft)e, m)),
+      [typeof(BitcraftDroppedInventoryState)] = async (e, m) =>
+        await _convergeWriter.AssertAsync(ConvergeDbConverters.ToConverge((BitcraftDroppedInventoryState)e, m)),
+      [typeof(BitcraftStaminaState)] = async (e, m) =>
+        await _convergeWriter.AssertAsync(ConvergeDbConverters.ToConverge((BitcraftStaminaState)e, m)),
     };
   }
 
@@ -239,6 +243,10 @@ public class EventSubscriberService : IEventSubscriber
         await _convergeWriter.RetractAsync<ConvergeSignedInPlayerState>(Convergence.Client.EntityId.FromULong(ulong.Parse(e.Id))),
       [typeof(BitcraftPassiveCraft)] = async (e, m) =>
         await _convergeWriter.RetractAsync<ConvergePassiveCraft>(Convergence.Client.EntityId.FromULong(ulong.Parse(e.Id))),
+      [typeof(BitcraftDroppedInventoryState)] = async (e, m) =>
+        await _convergeWriter.RetractAsync<ConvergeDroppedInventoryState>(Convergence.Client.EntityId.FromULong(ulong.Parse(e.Id))),
+      [typeof(BitcraftStaminaState)] = async (e, m) =>
+        await _convergeWriter.RetractAsync<ConvergeStaminaState>(Convergence.Client.EntityId.FromULong(ulong.Parse(e.Id))),
     };
   }
 
@@ -308,6 +316,10 @@ public class EventSubscriberService : IEventSubscriber
         await batch.AssertAsync(_convergeWriter.GetKind<ConvergeSignedInPlayerState>(), ConvergeDbConverters.ToConverge((BitcraftSignedInPlayerState)e, m)),
       [typeof(BitcraftPassiveCraft)] = async (batch, e, m) =>
         await batch.AssertAsync(_convergeWriter.GetKind<ConvergePassiveCraft>(), ConvergeDbConverters.ToConverge((BitcraftPassiveCraft)e, m)),
+      [typeof(BitcraftDroppedInventoryState)] = async (batch, e, m) =>
+        await batch.AssertAsync(_convergeWriter.GetKind<ConvergeDroppedInventoryState>(), ConvergeDbConverters.ToConverge((BitcraftDroppedInventoryState)e, m)),
+      [typeof(BitcraftStaminaState)] = async (batch, e, m) =>
+        await batch.AssertAsync(_convergeWriter.GetKind<ConvergeStaminaState>(), ConvergeDbConverters.ToConverge((BitcraftStaminaState)e, m)),
     };
   }
 

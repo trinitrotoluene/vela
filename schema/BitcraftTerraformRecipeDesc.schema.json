@@ -1,0 +1,79 @@
+{
+  "type": "object",
+  "properties": {
+    "ActionsCount": {
+      "type": "integer"
+    },
+    "ToolRequirement": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "ToolType": {
+          "type": "integer"
+        },
+        "Level": {
+          "type": "integer"
+        },
+        "Power": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "ToolType",
+        "Level",
+        "Power"
+      ]
+    },
+    "StaminaPerAction": {
+      "type": "number"
+    },
+    "TimePerAction": {
+      "type": "number"
+    },
+    "OutputItemStacks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ItemId": {
+            "type": "string"
+          },
+          "Quantity": {
+            "type": "integer"
+          },
+          "ItemType": {
+            "enum": [
+              "item",
+              "cargo"
+            ]
+          },
+          "Probability": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "ItemId",
+          "Quantity",
+          "ItemType",
+          "Probability"
+        ]
+      }
+    },
+    "Id": {
+      "type": "string"
+    },
+    "Module": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "ActionsCount",
+    "ToolRequirement",
+    "StaminaPerAction",
+    "TimePerAction",
+    "OutputItemStacks",
+    "Id"
+  ]
+}

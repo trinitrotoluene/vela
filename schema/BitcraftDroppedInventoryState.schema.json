@@ -1,0 +1,18 @@
+{
+  "type": "object",
+  "properties": {
+    "OwnerEntityId": {
+      "type": "string"
+    },
+    "Id": {
+      "type": "string"
+    },
+    "Module": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "OwnerEntityId",
+    "Id"
+  ]
+}

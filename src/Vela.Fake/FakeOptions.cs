@@ -23,7 +23,7 @@ public sealed record FakeOptions
           --rate <n>              live changes per second per region (default 200)
           --seed <n>              random seed (default 1)
           --restart-every <s>     reconnect and publish a new snapshot every s seconds, as a Vela restart does (default off)
-          --restart-drop <f>      fraction of inventories, orders, listings and crafts left out of each new snapshot (default 0.05)
+          --restart-drop <f>      fraction of inventories, orders, listings, crafts and piles left out of each new snapshot (default 0.05)
           --report-every <s>      log row counts every s seconds (default 30)
           --postgres <connstr>    first migrate this Vela database and fill it with descriptors for the fake's ids (default off)
         """;

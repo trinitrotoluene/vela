@@ -16,7 +16,8 @@ namespace Vela.Mappers
           Tag: entity.Tag,
           NotPickupable: entity.NotPickupable,
           BlocksPath: entity.BlocksPath,
-          IconAssetName: entity.IconAssetName
+          IconAssetName: entity.IconAssetName,
+          CannotListOnMarketplace: entity.CannotListOnMarketplace
           );
   }
 }

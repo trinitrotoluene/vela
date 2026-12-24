@@ -52,6 +52,8 @@ public sealed class Region
     private readonly Table<ConvergeEmpireSettlementState> _empireSettlements = new();
     private readonly Table<ConvergeSignedInPlayerState> _signedIn = new();
     private readonly Table<ConvergePassiveCraft> _passiveCrafts = new();
+    private readonly Table<ConvergeDroppedInventoryState> _piles = new();
+    private readonly Table<ConvergeStaminaState> _stamina = new();
     private readonly ITable[] _tables;
 
     // Players, claims and buildings are never removed, so other rows can point at them.
@@ -59,6 +61,8 @@ public sealed class Region
     private readonly List<ulong> _claimIds = new();
     private readonly List<ulong> _buildingIds = new();
     private readonly List<ulong> _stallIds = new();
+
+    private const float MaxStamina = 100;
 
     private long _changes;
     // Sizes the churning tables hover around, so long runs don't drift.
@@ -78,7 +82,7 @@ public sealed class Region
             _closedListings, _inventories, _stalls, _orders, _dimensions, _networks, _housing,
             _marketTrades, _stallEvents, _equipment, _presets, _stats, _deployables, _claimMembers,
             _empireSettlements,
-            _signedIn, _passiveCrafts,
+            _signedIn, _passiveCrafts, _piles, _stamina,
         ];
     }
 
@@ -186,6 +190,7 @@ public sealed class Region
             _locations.Set(p, Location(p, Coord(), Coord()));
             _equipment.Set(p, new ConvergeEquipmentState { EntityId = EntityId.FromULong(p), Module = _module, Slots = EquipmentSlots() });
             _stats.Set(p, new ConvergeCharacterStatsState { EntityId = EntityId.FromULong(p), Module = _module, Values = Stats() });
+            _stamina.Set(p, new ConvergeStaminaState { EntityId = EntityId.FromULong(p), Module = _module, Stamina = MaxStamina });
             // Up to three presets, the first active; each holds its own gear.
             for (int k = 0, presets = _rng.Next(4); k < presets; k++)
             {
@@ -331,6 +336,8 @@ public sealed class Region
                 });
             }
         }
+
+        for (int i = 0; i < s / 50; i++) NewPile(out _, out _);
     }
 
     private ConvergeLocationState Location(ulong id, int x, int z) =>
@@ -386,6 +393,26 @@ public sealed class Region
         };
         _inventories.Set(id, inv);
         return inv;
+    }
+
+    // A pile on the ground: the inventory holding its items has the pile's id and names the pile as its
+    // owner. Most still belong to the player who dropped them; the rest anyone may take.
+    private ConvergeDroppedInventoryState NewPile(out ulong id, out ConvergeInventoryState inv)
+    {
+        id = NewId();
+        var pile = new ConvergeDroppedInventoryState
+        {
+            EntityId = EntityId.FromULong(id), Module = _module, OwnerEntityId = _rng.Next(3) == 0 ? 0 : Pick(_players),
+        };
+        var pockets = Pockets();
+        inv = new ConvergeInventoryState
+        {
+            EntityId = EntityId.FromULong(id), Module = _module, Pockets = pockets,
+            OwnerEntityId = id, PlayerOwnerEntityId = 0, InventoryIndex = 0, CargoIndex = pockets.Length - 1,
+        };
+        _piles.Set(id, pile);
+        _inventories.Set(id, inv);
+        return pile;
     }
 
     private ConvergeItemStack[] Stacks() =>
@@ -470,14 +497,16 @@ public sealed class Region
     private void DropSome()
     {
         int dropped = 0;
-        foreach (var table in new ITable[] { _inventories, _orders, _auctions, _crafts, _passiveCrafts })
+        foreach (var table in new ITable[] { _inventories, _orders, _auctions, _crafts, _passiveCrafts, _piles })
         {
             int n = (int)(table.Count * _o.RestartDrop);
             for (int i = 0; i < n; i++)
             {
                 bool ok = table switch
                 {
-                    Table<ConvergeInventoryState> t => t.TryPick(_rng, out var k) && t.Drop(k, out _),
+                    // A pile and its inventory go together, below.
+                    Table<ConvergeInventoryState> t => t.TryPick(_rng, out var k) && !_piles.Contains(k) && t.Drop(k, out _),
+                    Table<ConvergeDroppedInventoryState> t => t.TryPick(_rng, out var k) && t.Drop(k, out _) && _inventories.Drop(k, out _),
                     Table<ConvergeTradeOrderState> t => t.TryPick(_rng, out var k) && t.Drop(k, out _),
                     Table<ConvergeAuctionListingState> t => t.TryPick(_rng, out var k) && t.Drop(k, out _),
                     // A public craft's row goes with it.
@@ -493,6 +522,7 @@ public sealed class Region
                     case Table<ConvergeTradeOrderState>: NewOrder(out _); break;
                     case Table<ConvergeAuctionListingState>: NewAuction(out _); break;
                     case Table<ConvergePassiveCraft>: NewPassiveCraft(out _); break;
+                    case Table<ConvergeDroppedInventoryState>: NewPile(out _, out _); break;
                     default: NewCraft(out _, out _); break;
                 }
             }
@@ -518,13 +548,45 @@ public sealed class Region
             case < 40 when _inventories.TryPick(_rng, out key):
                 await _inventories.PutAsync(w, key, _inventories[key] with { Pockets = Pockets() });
                 break;
-            case < 52 when _inventories.Count >= _inventoryTarget && _inventories.TryPick(_rng, out key):
+            // A pile's inventory goes only with the pile, below.
+            case < 52 when _inventories.Count >= _inventoryTarget && _inventories.TryPick(_rng, out key) && !_piles.Contains(key):
                 await _inventories.RemoveAsync(w, key);
                 break;
             case < 52:
             {
                 var inv = NewInventory(out key);
                 await _inventories.PutAsync(w, key, inv);
+                break;
+            }
+            case < 54 when _piles.TryPick(_rng, out key):
+            {
+                // An owned pile becomes anyone's; one that already was is taken, and another dropped.
+                var pile = _piles[key];
+                if (pile.OwnerEntityId != 0)
+                {
+                    await _piles.PutAsync(w, key, pile with { OwnerEntityId = 0 });
+                }
+                else
+                {
+                    // Drop both before publishing, so a failed write can't leave one without the other.
+                    _piles.Drop(key, out _);
+                    _inventories.Drop(key, out var taken);
+                    await _piles.RetractAsync(w, pile);
+                    await _inventories.RetractAsync(w, taken);
+                    var next = NewPile(out var id, out var inv);
+                    await _piles.PutAsync(w, id, next);
+                    await _inventories.PutAsync(w, id, inv);
+                }
+                break;
+            }
+            case < 58:
+            {
+                // Players spend stamina in small steps and get it back while they rest; a full one is spent.
+                key = Pick(_players);
+                var row = _stamina[key];
+                bool spend = row.Stamina >= MaxStamina || (row.Stamina > 0 && _rng.Next(2) == 0);
+                float stamina = Math.Clamp(row.Stamina + (spend ? -1.5f : 1.5f), 0, MaxStamina);
+                await _stamina.PutAsync(w, key, row with { Stamina = stamina });
                 break;
             }
             case < 62:

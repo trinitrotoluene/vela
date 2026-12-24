@@ -85,6 +85,10 @@ namespace Vela.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("blocks_path");
 
+                    b.Property<bool>("CannotListOnMarketplace")
+                        .HasColumnType("boolean")
+                        .HasColumnName("cannot_list_on_marketplace");
+
                     b.Property<string>("Description")
                         .IsRequired()
                         .HasColumnType("text")
@@ -523,11 +527,69 @@ namespace Vela.Migrations
                     b.ToTable("bitcraft_extraction_recipe", (string)null);
                 });
 
+            modelBuilder.Entity("Vela.Events.BitcraftFoodDesc", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("text")
+                        .HasColumnName("id");
+
+                    b.Property<bool>("AutoConsume")
+                        .HasColumnType("boolean")
+                        .HasColumnName("auto_consume");
+
+                    b.Property<string>("Buffs")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("buffs");
+
+                    b.Property<bool>("ConsumableWhileInCombat")
+                        .HasColumnType("boolean")
+                        .HasColumnName("consumable_while_in_combat");
+
+                    b.Property<float>("Hp")
+                        .HasColumnType("real")
+                        .HasColumnName("hp");
+
+                    b.Property<float>("Hunger")
+                        .HasColumnType("real")
+                        .HasColumnName("hunger");
+
+                    b.Property<string>("OutputItemStacks")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("output_item_stacks");
+
+                    b.Property<float>("Stamina")
+                        .HasColumnType("real")
+                        .HasColumnName("stamina");
+
+                    b.Property<float>("TeleportationEnergy")
+                        .HasColumnType("real")
+                        .HasColumnName("teleportation_energy");
+
+                    b.Property<float>("UpToHp")
+                        .HasColumnType("real")
+                        .HasColumnName("up_to_hp");
+
+                    b.Property<float>("UpToStamina")
+                        .HasColumnType("real")
+                        .HasColumnName("up_to_stamina");
+
+                    b.HasKey("Id")
+                        .HasName("pk_bitcraft_food_desc");
+
+                    b.ToTable("bitcraft_food_desc", (string)null);
+                });
+
             modelBuilder.Entity("Vela.Events.BitcraftItem", b =>
                 {
                     b.Property<string>("Id")
                         .HasColumnType("text")
                         .HasColumnName("id");
+
+                    b.Property<bool>("CannotListOnMarketplace")
+                        .HasColumnType("boolean")
+                        .HasColumnName("cannot_list_on_marketplace");
 
                     b.Property<string>("Description")
                         .IsRequired()
@@ -1254,6 +1316,39 @@ namespace Vela.Migrations
                         .HasName("pk_bitcraft_skill_desc");
 
                     b.ToTable("bitcraft_skill_desc", (string)null);
+                });
+
+            modelBuilder.Entity("Vela.Events.BitcraftTerraformRecipeDesc", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("text")
+                        .HasColumnName("id");
+
+                    b.Property<int>("ActionsCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("actions_count");
+
+                    b.Property<string>("OutputItemStacks")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("output_item_stacks");
+
+                    b.Property<float>("StaminaPerAction")
+                        .HasColumnType("real")
+                        .HasColumnName("stamina_per_action");
+
+                    b.Property<float>("TimePerAction")
+                        .HasColumnType("real")
+                        .HasColumnName("time_per_action");
+
+                    b.Property<string>("ToolRequirement")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("tool_requirement");
+
+                    b.HasKey("Id")
+                        .HasName("pk_bitcraft_terraform_recipe_desc");
+
+                    b.ToTable("bitcraft_terraform_recipe_desc", (string)null);
                 });
 
             modelBuilder.Entity("Vela.Events.BitcraftToolDesc", b =>

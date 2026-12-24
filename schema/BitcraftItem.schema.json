@@ -33,6 +33,12 @@
     "Tag": {
       "type": "string"
     },
+    "IconAssetName": {
+      "type": "string"
+    },
+    "CannotListOnMarketplace": {
+      "type": "boolean"
+    },
     "Id": {
       "type": "string"
     },
@@ -49,6 +55,8 @@
     "ItemListId",
     "HasCompendiumEntry",
     "Tag",
+    "IconAssetName",
+    "CannotListOnMarketplace",
     "Id"
   ]
 }

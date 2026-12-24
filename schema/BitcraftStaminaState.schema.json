@@ -1,0 +1,18 @@
+{
+  "type": "object",
+  "properties": {
+    "Stamina": {
+      "type": "number"
+    },
+    "Id": {
+      "type": "string"
+    },
+    "Module": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "Stamina",
+    "Id"
+  ]
+}

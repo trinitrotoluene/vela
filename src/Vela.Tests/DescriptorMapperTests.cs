@@ -310,6 +310,16 @@ public class DescriptorMapperTests
     }
 
     [Fact]
+    public void ItemAndCargoDesc_KeepWhetherTheMarketRefusesThem()
+    {
+        var item = new ItemDesc { Id = 1, Name = "Deed", Description = "", Tag = "Deed", IconAssetName = "", CannotListOnMarketplace = true };
+        var cargo = new CargoDesc { Id = 1, Name = "Shipment", Description = "", Tag = "Shipment", IconAssetName = "", CannotListOnMarketplace = true };
+
+        Assert.True(new ItemDescMapper().Map(item).CannotListOnMarketplace);
+        Assert.True(new CargoItemDescMapper().Map(cargo).CannotListOnMarketplace);
+    }
+
+    [Fact]
     public void ResourceDesc_KeepsItemTypeOnYield()
     {
         var row = new ResourceDesc
@@ -372,6 +382,39 @@ public class DescriptorMapperTests
     }
 
     [Fact]
+    public void FoodAndTerraformRecipe_AreKeyedAndKeepWhatTheyGive()
+    {
+        var food = new FoodDescMapper().Map(new FoodDesc
+        {
+            ItemId = 1711291420,
+            Stamina = 2,
+            Buffs = [new BuffEffect { BuffId = 477324431 }],
+            OutputItemStacks = [new SdkItemStack { ItemId = 1, Quantity = 3, ItemType = ItemType.Cargo }],
+        });
+        Assert.Equal("1711291420", food.Id);
+        Assert.Null(Assert.Single(food.Buffs).Duration);
+        Assert.Equal(new Vela.Events.ItemStack("1", 3, BitcraftItemType.Cargo), Assert.Single(food.OutputItemStacks));
+
+        var dig = new TerraformRecipeDescMapper().Map(new TerraformRecipeDesc
+        {
+            Difference = 4,
+            ActionsCount = 16,
+            OutputItemStacks =
+            [
+                new() { ItemStack = new SdkItemStack { ItemId = 1711291420, Quantity = 1, ItemType = ItemType.Item }, Probability = 0.25f },
+                new() { ItemStack = null, Probability = 1 },
+            ],
+        });
+        Assert.Equal("4", dig.Id);
+        Assert.Null(dig.ToolRequirement);
+        Assert.Equal(new BitcraftProbabilisticItemStack("1711291420", 1, BitcraftItemType.Item, 0.25f), Assert.Single(dig.OutputItemStacks));
+
+        // Rows from before the game gave them outputs have none.
+        Assert.Empty(new FoodDescMapper().Map(new FoodDesc { ItemId = 2 }).OutputItemStacks);
+        Assert.Empty(new TerraformRecipeDescMapper().Map(new TerraformRecipeDesc()).OutputItemStacks);
+    }
+
+    [Fact]
     public void PostgresTypes_AreAllInDbModel()
     {
         // DescriptorDbWriter.BuildDefinition throws at populate time for any [Postgres] type missing
@@ -386,7 +429,7 @@ public class DescriptorMapperTests
             typeof(BitcraftExtractionRecipe), typeof(BitcraftSecondaryKnowledgeDesc), typeof(BitcraftResourceDesc),
             typeof(BitcraftDeployableDesc), typeof(BitcraftItemConversionRecipe), typeof(BitcraftTravelerTradeOrder), typeof(BitcraftEnemyDesc),
             typeof(BitcraftPlaceableDesc), typeof(BitcraftPlaceablePlacementDesc), typeof(BitcraftPlaceableGrowthDesc), typeof(BitcraftPlaceableInteractionDesc),
-            typeof(BitcraftConstructionRecipeDesc), typeof(BitcraftClaimTechDesc) })
+            typeof(BitcraftConstructionRecipeDesc), typeof(BitcraftClaimTechDesc), typeof(BitcraftFoodDesc), typeof(BitcraftTerraformRecipeDesc) })
         {
             Assert.Contains(type, BitcraftEventBase.PostgresTypes);
             Assert.NotNull(db.Model.FindEntityType(type));

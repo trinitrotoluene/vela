@@ -201,6 +201,8 @@ public class EventGatewayService : BackgroundService
       "SELECT * FROM placeable_placement_desc",
       "SELECT * FROM placeable_growth_desc",
       "SELECT * FROM placeable_interaction_desc",
+      "SELECT * FROM food_desc",
+      "SELECT * FROM terraform_recipe_desc",
       "SELECT * FROM user_state",
       "SELECT * FROM claim_local_state",
       "SELECT * FROM player_username_state",
@@ -226,6 +228,9 @@ WHERE l.building_description_id = 405 OR l.building_description_id = 292245080",
 JOIN progressive_action_state s
 ON p.entity_id = s.entity_id
   WHERE s.craft_count > 50",
+      // Who owns each pile of items on the ground. Its contents are in inventory_state. ConvergeDB passes
+      // the two on in no set order, so a reader may see either first.
+      "SELECT * FROM dropped_inventory_state",
       // Every inventory: players' (main, toolbelt, wallet), banks, chests and buildings.
       "SELECT * FROM inventory_state",
       // Where each inventory's owner stands, to place inventories that carry no player id
@@ -265,6 +270,9 @@ ON p.entity_id = s.entity_id
           ON c.entity_id = es.claim_entity_id",
       // Only the players signed in to the region right now, so small, and read whole.
       "SELECT * FROM signed_in_player_state",
+      // Each player's stamina: one row per player, signed in or not. A signed-in player's is rewritten
+      // every second as it refills, and on every swing, craft step or attack.
+      "SELECT * FROM stamina_state",
       // Passive crafts (kilns, looms): one row per craft, like progressive_action_state, read whole.
       "SELECT * FROM passive_craft_state",
       // Event tables
