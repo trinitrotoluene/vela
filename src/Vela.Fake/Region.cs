@@ -54,6 +54,10 @@ public sealed class Region
     private readonly Table<ConvergePassiveCraft> _passiveCrafts = new();
     private readonly Table<ConvergeDroppedInventoryState> _piles = new();
     private readonly Table<ConvergeStaminaState> _stamina = new();
+    private readonly Table<ConvergeExperienceGainEvent> _experienceGains = new();
+    private readonly Table<ConvergeCraftStepEvent> _craftSteps = new();
+    private readonly Table<ConvergeCraftFinishedEvent> _craftsFinished = new();
+    private readonly Table<ConvergeExperienceState> _experience = new();
     private readonly ITable[] _tables;
 
     // Players, claims and buildings are never removed, so other rows can point at them.
@@ -62,6 +66,7 @@ public sealed class Region
     private readonly List<ulong> _buildingIds = new();
     private readonly List<ulong> _stallIds = new();
 
+    private const int Skills = 21;
     private const float MaxStamina = 100;
 
     private long _changes;
@@ -83,6 +88,7 @@ public sealed class Region
             _marketTrades, _stallEvents, _equipment, _presets, _stats, _deployables, _claimMembers,
             _empireSettlements,
             _signedIn, _passiveCrafts, _piles, _stamina,
+            _experienceGains, _craftSteps, _craftsFinished, _experience,
         ];
     }
 
@@ -191,6 +197,11 @@ public sealed class Region
             _equipment.Set(p, new ConvergeEquipmentState { EntityId = EntityId.FromULong(p), Module = _module, Slots = EquipmentSlots() });
             _stats.Set(p, new ConvergeCharacterStatsState { EntityId = EntityId.FromULong(p), Module = _module, Values = Stats() });
             _stamina.Set(p, new ConvergeStaminaState { EntityId = EntityId.FromULong(p), Module = _module, Stamina = MaxStamina });
+            _experience.Set(p, new ConvergeExperienceState
+            {
+                EntityId = EntityId.FromULong(p), Module = _module,
+                Skills = [.. Enumerable.Range(1, Skills).Select(skill => new ConvergeExperienceStack { SkillId = skill, Quantity = _rng.Next(1_000_000) })],
+            });
             // Up to three presets, the first active; each holds its own gear.
             for (int k = 0, presets = _rng.Next(4); k < presets; k++)
             {
@@ -527,6 +538,9 @@ public sealed class Region
                 }
             }
         }
+        // Players went on gaining experience: the next gain's total shows what was missed.
+        foreach (var key in _experience.Keys)
+            if (_rng.Next(5) == 0) _experience[key].Skills[_rng.Next(Skills)].Quantity += _rng.Next(1, 1_000);
         Log($"replaced {dropped} rows in the next snapshot");
     }
 
@@ -587,6 +601,8 @@ public sealed class Region
                 bool spend = row.Stamina >= MaxStamina || (row.Stamina > 0 && _rng.Next(2) == 0);
                 float stamina = Math.Clamp(row.Stamina + (spend ? -1.5f : 1.5f), 0, MaxStamina);
                 await _stamina.PutAsync(w, key, row with { Stamina = stamina });
+                // Spent on gathering, in a skill of the player's own.
+                if (spend) await GainAsync(w, key, 2 + (int)(key % 12));
                 break;
             }
             case < 62:
@@ -600,9 +616,21 @@ public sealed class Region
             case < 67 when _crafts.TryPick(_rng, out key):
             {
                 var craft = _crafts[key];
-                int progress = craft.Progress + _rng.Next(10, 60);
-                if (progress >= craft.CraftCount * 100)
+                int needed = craft.CraftCount * 100;
+                int progress = Math.Min(craft.Progress + _rng.Next(10, 60), needed);
+                // Anyone may work on a public craft.
+                ulong player = _publicCrafts.Contains(key) && _rng.Next(2) == 0 ? Pick(_players) : craft.OwnerEntityId;
+                await GainAsync(w, player, 2 + craft.RecipeId % 12);
+                await _craftSteps.EmitAsync(w, new ConvergeCraftStepEvent
                 {
+                    Module = _module, PlayerId = player, CraftId = key, Progress = progress - craft.Progress, IsCrit = _rng.Next(10) == 0,
+                }.WithEntityId(_eventEntityId));
+                if (progress == needed)
+                {
+                    await _craftsFinished.EmitAsync(w, new ConvergeCraftFinishedEvent
+                    {
+                        Module = _module, PlayerId = player, CraftId = key, RecipeId = craft.RecipeId, CraftCount = craft.CraftCount,
+                    }.WithEntityId(_eventEntityId));
                     // Collected. Drop both before publishing, so a failed write can't leave one without the other.
                     _crafts.Drop(key, out var done);
                     bool wasPublic = _publicCrafts.Drop(key, out var doneShared);
@@ -700,6 +728,18 @@ public sealed class Region
                 break;
             }
         }
+    }
+
+    private async ValueTask GainAsync(Writer w, ulong player, int skill)
+    {
+        int gained = _rng.Next(1, 200);
+        var row = _experience[player];
+        int total = row.Skills[skill - 1].Quantity += gained;
+        await _experience.PutAsync(w, player, row);
+        await _experienceGains.EmitAsync(w, new ConvergeExperienceGainEvent
+        {
+            Module = _module, PlayerId = player, SkillId = skill, Gained = gained, Total = total,
+        }.WithEntityId(_eventEntityId));
     }
 
     private async ValueTask ChangeOrderAsync(Writer w)
