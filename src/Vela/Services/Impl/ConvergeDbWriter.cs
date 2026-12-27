@@ -1,4 +1,6 @@
 using System.Collections.Concurrent;
+using System.Diagnostics;
+using System.Diagnostics.Metrics;
 using System.Text.RegularExpressions;
 using Convergence.Client;
 using Microsoft.Extensions.Logging;
@@ -19,17 +21,20 @@ public class ConvergeDbWriter : IConvergeDbWriter
     private int _activeEpochs;
 
     // Seam over the steady-state ConvergeDB write path (buffer + flush + epoch boundary) so the
-    // tick-flush gating, dirty-skip and transport-failure handling below can be unit-tested
+    // tick-flush gating, empty-tick skip and transport-failure handling below can be unit-tested
     // without a live ConvergeDB server. Production uses ConvergenceClientSink; set in
     // InitializeAsync (or injected directly via the internal test constructor).
     private IConvergenceWriteSink? _sink;
 
-    // Set on every buffered steady-state write, cleared on flush, so idle ticks can skip
-    // flushing entirely (ConvergenceClient.FlushAsync still awaits a TCP pipe flush even with an
-    // empty buffer). Effectively single-threaded - buffering happens inside conn.FrameTick() and
-    // the flush immediately after, both on the connection-loop thread - but accessed via
-    // Volatile/Interlocked so the test-and-clear is well defined regardless.
-    private int _dirty;
+    // Steady-state writes buffered and not yet flushed, so idle ticks can skip flushing entirely
+    // (ConvergenceClient.FlushAsync still awaits a TCP pipe flush even with an empty buffer).
+    // Effectively single-threaded - buffering happens inside conn.FrameTick() and the flush
+    // immediately after, both on the connection-loop thread - but accessed via
+    // Volatile/Interlocked because the metrics reader samples it from its own thread.
+    private int _buffered;
+
+    // Null in tests, which don't measure.
+    private readonly Histogram<double>? _flushDuration;
 
     // The single entity every event-only kind (EmitAsync) writes to for this source. Keyed by the
     // source id so gateways never converge onto each other's event entity; the converged state is
@@ -40,13 +45,27 @@ public class ConvergeDbWriter : IConvergeDbWriter
         ILogger<ConvergeDbWriter> logger,
         IOptions<BitcraftServiceOptions> bitcraftOptions,
         IOptions<ConvergeDbOptions> options,
-        IFatalRestart fatalRestart
+        IFatalRestart fatalRestart,
+        IMeterFactory metricsFactory
     )
     {
         _logger = logger;
         _bitcraftOptions = bitcraftOptions;
         _options = options;
         _fatalRestart = fatalRestart;
+
+        var metrics = metricsFactory.Create("Vela");
+        // Grows when the connection loop can't get back to flushing: a long tick, a slow flush or
+        // an open snapshot epoch.
+        metrics.CreateObservableGauge("vela_write_buffer_depth", () => Volatile.Read(ref _buffered),
+            description: "Writes buffered for ConvergeDB and not yet flushed");
+        // The default buckets are sized for milliseconds, and would put every flush in the first.
+        _flushDuration = metrics.CreateHistogram<double>("vela_flush_duration_seconds",
+            unit: "s", description: "Time taken to flush buffered writes to ConvergeDB",
+            advice: new InstrumentAdvice<double>
+            {
+                HistogramBucketBoundaries = [0.0001, 0.00025, 0.0005, 0.001, 0.0025, 0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 5],
+            });
     }
 
     // Test-only: inject a fake write sink instead of connecting to a real ConvergeDB server.
@@ -166,13 +185,13 @@ public class ConvergeDbWriter : IConvergeDbWriter
     public async Task AssertAsync<T>(T entity, EntityMetadata? metadata = null) where T : struct, IConvergenceEntity<T>
     {
         await _sink!.AssertAsync(entity, metadata);
-        Volatile.Write(ref _dirty, 1);
+        Interlocked.Increment(ref _buffered);
     }
 
     public async Task RetractAsync<T>(ReadOnlyMemory<byte> entityId, EntityMetadata? metadata = null) where T : struct, IConvergenceEntity<T>
     {
         await _sink!.RetractAsync<T>(entityId, metadata);
-        Volatile.Write(ref _dirty, 1);
+        Interlocked.Increment(ref _buffered);
     }
 
     // Event-only write: an ASSERT against this source's shared event entity. ConvergeDB records one
@@ -191,9 +210,11 @@ public class ConvergeDbWriter : IConvergeDbWriter
             return;
 
         // Gate 2: nothing buffered since the last flush - skip the idle tick entirely.
-        if (Interlocked.Exchange(ref _dirty, 0) == 0)
+        var flushing = Volatile.Read(ref _buffered);
+        if (flushing == 0)
             return;
 
+        var started = Stopwatch.GetTimestamp();
         try
         {
             await _sink!.FlushAsync(ct);
@@ -201,6 +222,11 @@ public class ConvergeDbWriter : IConvergeDbWriter
         catch (Exception ex) when (!ct.IsCancellationRequested)
         {
             FatalConvergeDbFailure("flush", ex);
+        }
+        finally
+        {
+            Interlocked.Add(ref _buffered, -flushing);
+            _flushDuration?.Record(Stopwatch.GetElapsedTime(started).TotalSeconds);
         }
     }
 
@@ -317,7 +343,7 @@ public class ConvergeDbWriter : IConvergeDbWriter
 }
 
 // Seam over the steady-state ConvergeDB write path so ConvergeDbWriter's tick-flush gating,
-// dirty-skip and transport-failure handling can be unit-tested against a fake. Production is
+// empty-tick skip and transport-failure handling can be unit-tested against a fake. Production is
 // ConvergeDbWriter.ConvergenceClientSink; the snapshot path keeps using ConvergeDbWriter.Batch()
 // directly and is unaffected.
 internal interface IConvergenceWriteSink

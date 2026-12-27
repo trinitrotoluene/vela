@@ -10,7 +10,7 @@ namespace Vela.Tests;
 // Unit tests for the steady-state buffer/flush behaviour added to ConvergeDbWriter.
 //
 // Strategy: these exercise the writer's own control logic - arrival-order preservation,
-// per-op metadata pairing, the snapshot-epoch gate, the empty-tick (dirty) skip, and
+// per-op metadata pairing, the snapshot-epoch gate, the empty-tick skip, and
 // ConvergeDB-failure → fatal restart - through a fake IConvergenceWriteSink. That seam is the
 // boundary between Vela's logic and the ConvergeDB SDK; the SDK itself already guarantees that a
 // flush sends buffered ops in append order with each op's metadata attached (single ordered
@@ -82,7 +82,7 @@ public class ConvergeDbWriterTests
         await writer.FlushPendingAsync(CancellationToken.None);
         Assert.Equal(0, sink.FlushCount);
 
-        // Once the epoch ends, the still-dirty buffer flushes on the next tick (ops not lost).
+        // Once the epoch ends, the waiting buffer flushes on the next tick (ops not lost).
         await writer.EndEpochAsync();
         await writer.FlushPendingAsync(CancellationToken.None);
         Assert.Equal(1, sink.FlushCount);
@@ -98,7 +98,7 @@ public class ConvergeDbWriterTests
         await writer.FlushPendingAsync(CancellationToken.None);
         Assert.Equal(0, sink.FlushCount);
 
-        // One write makes the writer dirty → exactly one flush, and the dirty flag is cleared.
+        // One write → exactly one flush, and nothing is left waiting.
         await writer.AssertAsync(default(ConvergeBuildingState));
         await writer.FlushPendingAsync(CancellationToken.None);
         await writer.FlushPendingAsync(CancellationToken.None);
