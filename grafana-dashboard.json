@@ -22,7 +22,7 @@
   "links": [],
   "panels": [
     {
-      "datasource": { "type": "prometheus", "uid": "bewodt4cio4qof" },
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
       "fieldConfig": {
         "defaults": {
           "color": { "mode": "thresholds" },
@@ -47,7 +47,7 @@
       "pluginVersion": "12.3.2",
       "targets": [
         {
-          "datasource": { "type": "prometheus", "uid": "bewodt4cio4qof" },
+          "datasource": { "type": "prometheus", "uid": "${datasource}" },
           "editorMode": "code",
           "expr": "sum(rate(vela_event_published_total{job=~\"$job\"}[5m])) * 60",
           "legendFormat": "",
@@ -59,7 +59,7 @@
       "type": "stat"
     },
     {
-      "datasource": { "type": "prometheus", "uid": "bewodt4cio4qof" },
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
       "fieldConfig": {
         "defaults": {
           "color": { "mode": "thresholds" },
@@ -84,7 +84,7 @@
       "pluginVersion": "12.3.2",
       "targets": [
         {
-          "datasource": { "type": "prometheus", "uid": "bewodt4cio4qof" },
+          "datasource": { "type": "prometheus", "uid": "${datasource}" },
           "editorMode": "code",
           "expr": "sum(increase(vela_event_published_total{job=~\"$job\"}[$__range]))",
           "legendFormat": "",
@@ -96,7 +96,7 @@
       "type": "stat"
     },
     {
-      "datasource": { "type": "prometheus", "uid": "bewodt4cio4qof" },
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
       "fieldConfig": {
         "defaults": {
           "color": { "mode": "thresholds" },
@@ -126,7 +126,7 @@
       "pluginVersion": "12.3.2",
       "targets": [
         {
-          "datasource": { "type": "prometheus", "uid": "bewodt4cio4qof" },
+          "datasource": { "type": "prometheus", "uid": "${datasource}" },
           "editorMode": "code",
           "expr": "sum(increase(bitcraft_connection_disconnected_total{job=~\"$job\"}[$__range]))",
           "legendFormat": "",
@@ -138,7 +138,7 @@
       "type": "stat"
     },
     {
-      "datasource": { "type": "prometheus", "uid": "bewodt4cio4qof" },
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
       "fieldConfig": {
         "defaults": {
           "color": { "mode": "thresholds" },
@@ -168,7 +168,7 @@
       "pluginVersion": "12.3.2",
       "targets": [
         {
-          "datasource": { "type": "prometheus", "uid": "bewodt4cio4qof" },
+          "datasource": { "type": "prometheus", "uid": "${datasource}" },
           "editorMode": "code",
           "expr": "sum(vela_write_buffer_depth{job=~\"$job\"})",
           "legendFormat": "",
@@ -180,7 +180,7 @@
       "type": "stat"
     },
     {
-      "datasource": { "type": "prometheus", "uid": "bewodt4cio4qof" },
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
       "fieldConfig": {
         "defaults": {
           "color": { "mode": "thresholds" },
@@ -209,7 +209,7 @@
       "pluginVersion": "12.3.2",
       "targets": [
         {
-          "datasource": { "type": "prometheus", "uid": "bewodt4cio4qof" },
+          "datasource": { "type": "prometheus", "uid": "${datasource}" },
           "editorMode": "code",
           "expr": "sum(dotnet_process_memory_working_set_bytes{job=~\"$job\"})",
           "legendFormat": "",
@@ -221,7 +221,7 @@
       "type": "stat"
     },
     {
-      "datasource": { "type": "prometheus", "uid": "bewodt4cio4qof" },
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
       "fieldConfig": {
         "defaults": {
           "color": { "mode": "thresholds" },
@@ -250,7 +250,7 @@
       "pluginVersion": "12.3.2",
       "targets": [
         {
-          "datasource": { "type": "prometheus", "uid": "bewodt4cio4qof" },
+          "datasource": { "type": "prometheus", "uid": "${datasource}" },
           "editorMode": "code",
           "expr": "histogram_quantile(0.50, sum by(le) (rate(vela_flush_duration_seconds_bucket{job=~\"$job\"}[5m])))",
           "legendFormat": "",
@@ -277,7 +277,7 @@
     {
       "datasource": {
         "type": "prometheus",
-        "uid": "bewodt4cio4qof"
+        "uid": "${datasource}"
       },
       "fieldConfig": {
         "defaults": {
@@ -364,7 +364,7 @@
         {
           "datasource": {
             "type": "prometheus",
-            "uid": "bewodt4cio4qof"
+            "uid": "${datasource}"
           },
           "editorMode": "code",
           "expr": "sum by(job) (dotnet_process_memory_working_set_bytes{job=~\"$job\"})",
@@ -379,7 +379,7 @@
     {
       "datasource": {
         "type": "prometheus",
-        "uid": "bewodt4cio4qof"
+        "uid": "${datasource}"
       },
       "fieldConfig": {
         "defaults": {
@@ -477,7 +477,7 @@
     {
       "datasource": {
         "type": "prometheus",
-        "uid": "bewodt4cio4qof"
+        "uid": "${datasource}"
       },
       "fieldConfig": {
         "defaults": {
@@ -560,7 +560,7 @@
         {
           "datasource": {
             "type": "prometheus",
-            "uid": "bewodt4cio4qof"
+            "uid": "${datasource}"
           },
           "editorMode": "code",
           "expr": "sum by(job) (dotnet_thread_pool_thread_count_total{job=~\"$job\"})",
@@ -575,7 +575,7 @@
     {
       "datasource": {
         "type": "prometheus",
-        "uid": "bewodt4cio4qof"
+        "uid": "${datasource}"
       },
       "fieldConfig": {
         "defaults": {
@@ -658,7 +658,7 @@
         {
           "datasource": {
             "type": "prometheus",
-            "uid": "bewodt4cio4qof"
+            "uid": "${datasource}"
           },
           "editorMode": "code",
           "expr": "sum by(job) (dotnet_thread_pool_queue_length_total{job=~\"$job\"})",
@@ -673,7 +673,7 @@
     {
       "datasource": {
         "type": "prometheus",
-        "uid": "bewodt4cio4qof"
+        "uid": "${datasource}"
       },
       "fieldConfig": {
         "defaults": {
@@ -757,7 +757,7 @@
         {
           "datasource": {
             "type": "prometheus",
-            "uid": "bewodt4cio4qof"
+            "uid": "${datasource}"
           },
           "editorMode": "code",
           "expr": "sum by(job, gc_heap_generation) (rate(dotnet_gc_collections_total{job=~\"$job\"}[5m]))",
@@ -785,7 +785,7 @@
     {
       "datasource": {
         "type": "prometheus",
-        "uid": "bewodt4cio4qof"
+        "uid": "${datasource}"
       },
       "fieldConfig": {
         "defaults": {
@@ -841,7 +841,7 @@
       "pluginVersion": "12.3.2",
       "targets": [
         {
-          "datasource": { "type": "prometheus", "uid": "bewodt4cio4qof" },
+          "datasource": { "type": "prometheus", "uid": "${datasource}" },
           "editorMode": "code",
           "expr": "sum by(job) (vela_write_buffer_depth{job=~\"$job\"})",
           "legendFormat": "{{job}}",
@@ -855,7 +855,7 @@
     {
       "datasource": {
         "type": "prometheus",
-        "uid": "bewodt4cio4qof"
+        "uid": "${datasource}"
       },
       "fieldConfig": {
         "defaults": {
@@ -907,7 +907,7 @@
       "pluginVersion": "12.3.2",
       "targets": [
         {
-          "datasource": { "type": "prometheus", "uid": "bewodt4cio4qof" },
+          "datasource": { "type": "prometheus", "uid": "${datasource}" },
           "editorMode": "code",
           "expr": "histogram_quantile(0.99, sum by(le, job) (rate(vela_flush_duration_seconds_bucket{job=~\"$job\"}[5m])))",
           "legendFormat": "{{job}} p99",
@@ -915,7 +915,7 @@
           "refId": "A"
         },
         {
-          "datasource": { "type": "prometheus", "uid": "bewodt4cio4qof" },
+          "datasource": { "type": "prometheus", "uid": "${datasource}" },
           "editorMode": "code",
           "expr": "histogram_quantile(0.50, sum by(le, job) (rate(vela_flush_duration_seconds_bucket{job=~\"$job\"}[5m])))",
           "legendFormat": "{{job}} p50",
@@ -942,7 +942,7 @@
     {
       "datasource": {
         "type": "prometheus",
-        "uid": "bewodt4cio4qof"
+        "uid": "${datasource}"
       },
       "fieldConfig": {
         "defaults": {
@@ -1073,7 +1073,7 @@
         {
           "datasource": {
             "type": "prometheus",
-            "uid": "bewodt4cio4qof"
+            "uid": "${datasource}"
           },
           "editorMode": "code",
           "expr": "sum by(job) (increase(bitcraft_connection_disconnected_total{job=~\"$job\"}[5m]))",
@@ -1084,7 +1084,7 @@
         {
           "datasource": {
             "type": "prometheus",
-            "uid": "bewodt4cio4qof"
+            "uid": "${datasource}"
           },
           "editorMode": "code",
           "expr": "sum by(job) (increase(bitcraft_connection_attempted_total{job=~\"$job\"}[5m]))",
@@ -1096,7 +1096,7 @@
         {
           "datasource": {
             "type": "prometheus",
-            "uid": "bewodt4cio4qof"
+            "uid": "${datasource}"
           },
           "editorMode": "code",
           "expr": "sum by(job) (increase(bitcraft_connection_connected_total{job=~\"$job\"}[5m]))",
@@ -1112,7 +1112,7 @@
     {
       "datasource": {
         "type": "prometheus",
-        "uid": "bewodt4cio4qof"
+        "uid": "${datasource}"
       },
       "fieldConfig": {
         "defaults": {
@@ -1195,7 +1195,7 @@
         {
           "datasource": {
             "type": "prometheus",
-            "uid": "bewodt4cio4qof"
+            "uid": "${datasource}"
           },
           "editorMode": "code",
           "expr": "sum by(job) (increase(vela_event_published_total{job=~\"$job\"}[5m]))",
@@ -1210,7 +1210,7 @@
     {
       "datasource": {
         "type": "prometheus",
-        "uid": "bewodt4cio4qof"
+        "uid": "${datasource}"
       },
       "fieldConfig": {
         "defaults": {
@@ -1296,7 +1296,7 @@
         {
           "datasource": {
             "type": "prometheus",
-            "uid": "bewodt4cio4qof"
+            "uid": "${datasource}"
           },
           "editorMode": "code",
           "expr": "sum by(job, type) (increase(vela_event_published_total{job=~\"$job\"}[5m]))",
@@ -1316,8 +1316,20 @@
   "templating": {
     "list": [
       {
+        "current": {},
+        "includeAll": false,
+        "label": "Metrics",
+        "multi": false,
+        "name": "datasource",
+        "options": [],
+        "query": "prometheus",
+        "refresh": 1,
+        "regex": "",
+        "type": "datasource"
+      },
+      {
         "current": { "text": ["All"], "value": ["$__all"] },
-        "datasource": { "type": "prometheus", "uid": "bewodt4cio4qof" },
+        "datasource": { "type": "prometheus", "uid": "${datasource}" },
         "definition": "label_values(vela_event_published_total, job)",
         "includeAll": true,
         "label": "Gateway",
