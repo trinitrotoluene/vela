@@ -8,8 +8,10 @@ against a ConvergeDB without the game. It publishes made-up rows in Vela's contr
 - a snapshot between `EpochBegin` and `EpochEnd` on every connect, so rows left out of it are
   retracted by the server;
 - live changes after that, flushed in frames;
-- `MarketTradeEvent` and `BarterStallInventoryEvent` asserted against the region's shared event
-  entity, and chat messages asserted then retracted later.
+- `MarketTradeEvent`, `BarterStallInventoryEvent`, `ExperienceGainEvent`, `CraftStepEvent` and
+  `CraftFinishedEvent` asserted against the region's shared event entity, and chat messages asserted
+  then retracted later. Experience gained while a region restarts isn't sent, but is in the next
+  gain's total.
 
 The rows hang together (inventories belong to players, buildings, deployables and dropped piles,
 buildings to claims, orders to stalls, equipment, presets and deployables to players) but carry no game
@@ -49,7 +51,7 @@ the tables held, so point it at a local database only.
 Every `--report-every` seconds (and on Ctrl+C) each region logs its row counts by kind. These
 should match the server's, with one catch: the admin API's `entity_count`
 (`/api/v1/kinds`) includes deleted rows until tombstone retention (300 s) expires them. To compare
-right away, run the server with `CONVERGEDB_TOMBSTONE_RETENTION_SECS=2`. The two event kinds aren't in the
+right away, run the server with `CONVERGEDB_TOMBSTONE_RETENTION_SECS=2`. The event kinds aren't in the
 fake's counts; the server holds one row of each per region (the shared event entity).
 
 Not modelled: the SDK reconnects a dropped socket by itself and the fake, like Vela, carries on

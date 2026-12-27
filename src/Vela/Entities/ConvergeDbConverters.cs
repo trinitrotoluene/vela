@@ -396,6 +396,43 @@ public static class ConvergeDbConverters
         TimestampMicros = e.TimestampMicros,
     };
 
+    // --- Converted straight from the game's row ---
+
+    public static ConvergeExperienceState ToConverge(SpacetimeDB.Types.ExperienceState e, string module) => new()
+    {
+        EntityId = EntityId.FromULong(e.EntityId),
+        Module = module,
+        Skills = [.. e.ExperienceStacks.Select(s => new ConvergeExperienceStack { SkillId = s.SkillId, Quantity = s.Quantity })],
+    };
+
+    public static ConvergeExperienceGainEvent ToConverge(
+        (ulong PlayerId, SpacetimeDB.Types.ExperienceStack Before, SpacetimeDB.Types.ExperienceStack After) e, string module) => new()
+    {
+        Module = module,
+        PlayerId = e.PlayerId,
+        SkillId = e.After.SkillId,
+        Gained = e.After.Quantity - e.Before.Quantity,
+        Total = e.After.Quantity,
+    };
+
+    public static ConvergeCraftStepEvent ToConverge(SpacetimeDB.Types.CraftEvent e, string module) => new()
+    {
+        Module = module,
+        PlayerId = e.ActorEntityId,
+        CraftId = e.TargetEntityId,
+        Progress = e.Progress,
+        IsCrit = e.IsCrit,
+    };
+
+    public static ConvergeCraftFinishedEvent ToConverge(SpacetimeDB.Types.CraftCompletedEvent e, string module) => new()
+    {
+        Module = module,
+        PlayerId = e.ActorEntityId,
+        CraftId = e.ProgressiveActionEntityId,
+        RecipeId = e.RecipeId,
+        CraftCount = e.CraftCount,
+    };
+
     private static ConvergeItemStack ToConverge(BitcraftItemStack s) => new()
     {
         ItemId = s.ItemId,

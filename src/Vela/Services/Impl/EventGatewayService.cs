@@ -273,11 +273,16 @@ ON p.entity_id = s.entity_id
       // Each player's stamina: one row per player, signed in or not. A signed-in player's is rewritten
       // every second as it refills, and on every swing, craft step or attack.
       "SELECT * FROM stamina_state",
+      // Each player's experience by skill: one row per player, signed in or not, rewritten with every
+      // crafting step and gathering swing. Each gain is also passed on as an event.
+      "SELECT * FROM experience_state",
       // Passive crafts (kilns, looms): one row per craft, like progressive_action_state, read whole.
       "SELECT * FROM passive_craft_state",
       // Event tables
       "SELECT * FROM market_trade_event",
       "SELECT * FROM barter_stall_inventory_event",
+      "SELECT * FROM craft_event",
+      "SELECT * FROM craft_completed_event",
     ];
   }
 

@@ -407,7 +407,121 @@ public class EventSubscriberService : IEventSubscriber
       }
     }
 
+    // Tables that go only to ConvergeDB, converted straight from the game's row (see CLAUDE.md).
+    RegisterEventTable(conn.Db.CraftEvent, ConvergeDbConverters.ToConverge);
+    RegisterEventTable(conn.Db.CraftCompletedEvent, ConvergeDbConverters.ToConverge);
+    RegisterStateTable(conn.Db.ExperienceState, ConvergeDbConverters.ToConverge);
+    RegisterExperienceGains(conn.Db.ExperienceState);
+
     _logger.LogInformation("Done registering event handlers");
+  }
+
+  // Emits each row of an event table as one ConvergeDB event.
+  private void RegisterEventTable<TRow, TEvent>(
+    RemoteEventTableHandle<EventContext, TRow> table, Func<TRow, string, TEvent> convert)
+    where TRow : class, SpacetimeDB.BSATN.IStructuralReadWrite, new()
+    where TEvent : struct, IConvergenceEntity<TEvent>, IConvergeEvent<TEvent>
+  {
+    // Fails here, and so stops the gateway, when the kind is missing from RegisterAllKindsAsync.
+    _convergeWriter.GetKind<TEvent>();
+    var module = _options.Value.Module;
+
+    table.OnInsert += (ctx, row) =>
+    {
+      // Anything delivered while a subscription is applied isn't a live event.
+      if (ctx.Event is Event<Reducer>.SubscribeApplied) return;
+      Emit(row, convert, module);
+    };
+  }
+
+  // Mirrors a table: one ConvergeDB entity for each row.
+  private void RegisterStateTable<TRow, TState>(
+    RemoteTableHandle<EventContext, TRow> table, Func<TRow, string, TState> convert)
+    where TRow : class, SpacetimeDB.BSATN.IStructuralReadWrite, new()
+    where TState : struct, IConvergenceEntity<TState>
+  {
+    var kind = _convergeWriter.GetKind<TState>();
+    var module = _options.Value.Module;
+
+    void Assert(EventContext ctx, TRow row)
+    {
+      try
+      {
+        if (ctx.Event is Event<Reducer>.SubscribeApplied)
+        {
+          if (StreamingBatch() is not { } batch) return;
+          batch.AssertAsync(kind, convert(row, module)).AsTask().GetAwaiter().GetResult();
+          CountStreamedRow(typeof(TState));
+          return;
+        }
+        CountEvent(TState.KindName, delete: false);
+        _convergeWriter.AssertAsync(convert(row, module)).GetAwaiter().GetResult();
+      }
+      catch (Exception ex)
+      {
+        _logger.LogError(ex, "Error publishing {Type}", TState.KindName);
+      }
+    }
+
+    table.OnInsert += (ctx, row) => Assert(ctx, row);
+    table.OnUpdate += (ctx, _, row) => Assert(ctx, row);
+    table.OnDelete += (ctx, row) =>
+    {
+      try
+      {
+        // As in RegisterEventHandlers: the snapshot already leaves out what is gone.
+        if (ctx.Event is Event<Reducer>.SubscribeApplied) return;
+        CountEvent(TState.KindName, delete: true);
+        _convergeWriter.RetractAsync<TState>(convert(row, module).EntityId).GetAwaiter().GetResult();
+      }
+      catch (Exception ex)
+      {
+        _logger.LogError(ex, "Error retracting {Type}", TState.KindName);
+      }
+    };
+  }
+
+  private void CountEvent(string type, bool delete) =>
+    _eventCounter.Add(1, new TagList { { "type", type }, { "delete", delete } });
+
+  // Only an update is a gain. A snapshot and an arrival from another region insert the row with all
+  // the experience the player has. What raised a skill isn't in the row, so a player restoring stored
+  // skills (the game takes the higher of the two) is a gain like any other.
+  private void RegisterExperienceGains(RemoteTableHandle<EventContext, ExperienceState> table)
+  {
+    _convergeWriter.GetKind<ConvergeExperienceGainEvent>();
+    var module = _options.Value.Module;
+
+    table.OnUpdate += (_, before, after) =>
+    {
+      foreach (var stack in after.ExperienceStacks)
+      {
+        // A skill the row didn't have can only come from a restore: every player starts with all of
+        // them, at 0. With no earlier total there is nothing to tell a gain from, so none is sent.
+        foreach (var old in before.ExperienceStacks)
+        {
+          if (old.SkillId != stack.SkillId) continue;
+          if (stack.Quantity > old.Quantity)
+            Emit((after.EntityId, old, stack), ConvergeDbConverters.ToConverge, module);
+          break;
+        }
+      }
+    };
+  }
+
+  private void Emit<TRow, TEvent>(TRow row, Func<TRow, string, TEvent> convert, string module)
+    where TEvent : struct, IConvergenceEntity<TEvent>, IConvergeEvent<TEvent>
+  {
+    try
+    {
+      CountEvent(TEvent.KindName, delete: false);
+      _convergeWriter.EmitAsync(convert(row, module)).GetAwaiter().GetResult();
+    }
+    catch (Exception ex)
+    {
+      // As in PublishEvent: log and skip the event.
+      _logger.LogError(ex, "Error publishing event for {Type}", TEvent.KindName);
+    }
   }
 
   public void BeginStreamingSnapshot()
@@ -501,22 +615,28 @@ public class EventSubscriberService : IEventSubscriber
     if (!_batchAssertDispatchers.TryGetValue(bufferKey, out var dispatch))
       return;
 
-    ConvergenceBatch batchToAssert;
-    ConvergenceBatch? batchToFlush = null;
+    if (StreamingBatch() is not { } batch) return;
+    dispatch(batch, mapped, module).GetAwaiter().GetResult();
+    CountStreamedRow(bufferKey);
+  }
+
+  // The batch a snapshot's ConvergeDB rows go into, or null when no snapshot is being taken.
+  private ConvergenceBatch? StreamingBatch()
+  {
     lock (_streamLock)
-    {
-      if (!_streamingActive || _streamBatch == null) return;
-      batchToAssert = _streamBatch;
-    }
+      return _streamingActive ? _streamBatch : null;
+  }
 
-    dispatch(batchToAssert, mapped, module).GetAwaiter().GetResult();
-
+  // Counts a row just asserted into the streaming batch, and sends the batch once it is full.
+  private void CountStreamedRow(Type type)
+  {
+    ConvergenceBatch? batchToFlush = null;
     lock (_streamLock)
     {
       if (!_streamingActive) return;
       _streamBufferedRows++;
       _streamTotalRows++;
-      _streamTypeCounts[bufferKey] = _streamTypeCounts.GetValueOrDefault(bufferKey) + 1;
+      _streamTypeCounts[type] = _streamTypeCounts.GetValueOrDefault(type) + 1;
       if (_streamBufferedRows >= FlushThresholdRows)
       {
         batchToFlush = _streamBatch;
@@ -644,7 +764,7 @@ public class EventSubscriberService : IEventSubscriber
       payload.Module = module;
       var entityType = typeof(T);
 
-      _eventCounter.Add(1, new TagList { { "type", entityType.Name }, { "delete", delete } });
+      CountEvent(entityType.Name, delete);
 
       if (BitcraftEventBase.PostgresTypes.Contains(entityType))
       {
