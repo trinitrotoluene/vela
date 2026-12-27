@@ -153,6 +153,10 @@ public class ConvergeDbWriter : IConvergeDbWriter
         await RegisterKindAsync<ConvergePassiveCraft>(ct);
         await RegisterKindAsync<ConvergeDroppedInventoryState>(ct);
         await RegisterKindAsync<ConvergeStaminaState>(ct);
+        await RegisterKindAsync<ConvergeExperienceGainEvent>(ct);
+        await RegisterKindAsync<ConvergeCraftStepEvent>(ct);
+        await RegisterKindAsync<ConvergeCraftFinishedEvent>(ct);
+        await RegisterKindAsync<ConvergeExperienceState>(ct);
 
         _logger.LogInformation("Registered {Count} entity kinds with ConvergeDB", _kindHandles.Count);
     }
@@ -167,7 +171,9 @@ public class ConvergeDbWriter : IConvergeDbWriter
 
     public KindHandle<T> GetKind<T>() where T : struct, IConvergenceEntity<T>
     {
-        return (KindHandle<T>)_kindHandles[typeof(T)];
+        return _kindHandles.TryGetValue(typeof(T), out var handle)
+            ? (KindHandle<T>)handle
+            : throw new InvalidOperationException($"Kind {T.KindName} isn't registered: add it to RegisterAllKindsAsync");
     }
 
     // Buffer-only: the write is appended to the client's pending-op buffer and sent later by

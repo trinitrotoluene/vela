@@ -1,4 +1,6 @@
 using System.Diagnostics.Metrics;
+using System.Reflection;
+using Convergence.Client;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
@@ -28,20 +30,91 @@ public class ConvergeDbEventTests
         Assert.DoesNotContain(typeof(BitcraftBarterStallInventoryEvent), BitcraftEventBase.ConvergeDbTypes);
     }
 
+    // The constructor throws if any [ConvergeDb]/[ConvergeDbEvent] type is mis-wired - the same
+    // check that would otherwise only fire at gateway startup.
     [Fact]
-    public void Subscriber_DispatcherCoverage_IsComplete()
+    public void Subscriber_DispatcherCoverage_IsComplete() => _ = Subscriber(new RecordingWriter());
+
+    [Fact]
+    public void DirectTable_WhoseKindIsNotRegistered_StopsTheRegistration()
     {
-        // The constructor throws if any [ConvergeDb]/[ConvergeDbEvent] type is mis-wired - the same
-        // check that would otherwise only fire at gateway startup.
-        using var services = new ServiceCollection().AddMetrics().BuildServiceProvider();
-        _ = new EventSubscriberService(
-            NullLogger<EventGatewayService>.Instance,
-            Options.Create(new BitcraftServiceOptions { Uri = "", Module = "test-0", AuthToken = "" }),
-            services.GetRequiredService<IMeterFactory>(),
-            new StubMetricHelpers(),
-            new ConvergeDbWriter(NullLogger<ConvergeDbWriter>.Instance, new StubFatalRestart(), null!),
-            new StubDescriptorWriter());
+        // A writer that registered no kinds.
+        var writer = new ConvergeDbWriter(NullLogger<ConvergeDbWriter>.Instance, new StubFatalRestart(), null!);
+
+        Assert.Throws<InvalidOperationException>(() => Subscriber(writer).RegisterAllEventHandlers(new DbConnection()));
     }
+
+    [Fact]
+    public void Experience_OnlyAnUpdateIsAGain_OneEventForEachSkillThatWentUp()
+    {
+        var writer = new RecordingWriter();
+        var conn = new DbConnection();
+        Subscriber(writer).RegisterAllEventHandlers(conn);
+        // Skill 4 fell, skill 5 stayed, and skill 6 wasn't in the row.
+        var before = Experience(9, (2, 100), (3, 0), (4, 50), (5, 70));
+        var after = Experience(9, (2, 130), (3, 7), (4, 10), (5, 70), (6, 5000));
+
+        // A snapshot, then an arrival from another region.
+        Fire(conn, "InvokeInsert", new Event<Reducer>.SubscribeApplied(), before);
+        Fire(conn, "InvokeInsert", new Event<Reducer>.Transaction(), before);
+        Assert.Empty(writer.Emitted);
+
+        Fire(conn, "InvokeUpdate", new Event<Reducer>.Transaction(), before, after);
+        Assert.Equal(
+            [("test-0", 9UL, 2, 30, 130), ("test-0", 9UL, 3, 7, 7)],
+            writer.Emitted.Cast<ConvergeExperienceGainEvent>().Select(e => (e.Module, e.PlayerId, e.SkillId, e.Gained, e.Total)));
+    }
+
+    [Fact]
+    public void ExperienceState_FollowsTheRow_AndGoesWithIt()
+    {
+        var writer = new RecordingWriter();
+        var conn = new DbConnection();
+        Subscriber(writer).RegisterAllEventHandlers(conn);
+
+        Fire(conn, "InvokeInsert", new Event<Reducer>.Transaction(), Experience(9, (2, 100)));
+        Fire(conn, "InvokeUpdate", new Event<Reducer>.Transaction(), Experience(9, (2, 100)), Experience(9, (2, 130), (3, 7)));
+        // Leaving for another region deletes the row here.
+        Fire(conn, "InvokeDelete", new Event<Reducer>.Transaction(), Experience(9, (2, 130), (3, 7)));
+
+        Assert.Equal([1, 2], writer.Asserted.Cast<ConvergeExperienceState>().Select(e => e.Skills.Length));
+        var last = (ConvergeExperienceState)writer.Asserted[1];
+        Assert.Equal(("test-0", 3, 7), (last.Module, last.Skills[1].SkillId, last.Skills[1].Quantity));
+        Assert.Equal(EntityId.FromULong(9).ToArray(), last.EntityId.ToArray());
+        Assert.Equal(EntityId.FromULong(9).ToArray(), Assert.Single(writer.Retracted));
+    }
+
+    // Calls the table's handlers as the SDK does when it applies a message.
+    private static void Fire(DbConnection conn, string invoke, Event<Reducer> evt, params object[] rows)
+    {
+        var method = typeof(RemoteTableHandle<EventContext, ExperienceState>)
+            .GetMethod(invoke, BindingFlags.Instance | BindingFlags.NonPublic)
+            ?? typeof(RemoteTableHandleBase<EventContext, ExperienceState>)
+                .GetMethod(invoke, BindingFlags.Instance | BindingFlags.NonPublic);
+        method!.Invoke(conn.Db.ExperienceState, [new EventContext(conn, evt), .. rows]);
+    }
+
+    [Fact]
+    public void CraftEvents_NameTheActor_AndTheCraft()
+    {
+        var step = ConvergeDbConverters.ToConverge(new CraftEvent(ActorEntityId: 1, TargetEntityId: 2, Progress: 3, IsCrit: true), "m");
+        var finished = ConvergeDbConverters.ToConverge(
+            new CraftCompletedEvent(ActorEntityId: 1, ProgressiveActionEntityId: 2, BuildingEntityId: 3, RecipeId: 4, CraftCount: 5), "m");
+
+        Assert.Equal(("m", 1UL, 2UL, 3, true), (step.Module, step.PlayerId, step.CraftId, step.Progress, step.IsCrit));
+        Assert.Equal(("m", 1UL, 2UL, 4, 5), (finished.Module, finished.PlayerId, finished.CraftId, finished.RecipeId, finished.CraftCount));
+    }
+
+    private static ExperienceState Experience(ulong player, params (int Skill, int Quantity)[] stacks) =>
+        new(player, [.. stacks.Select(s => new ExperienceStack(s.Skill, s.Quantity))]);
+
+    private static EventSubscriberService Subscriber(IConvergeDbWriter writer) => new(
+        NullLogger<EventGatewayService>.Instance,
+        Options.Create(new BitcraftServiceOptions { Uri = "", Module = "test-0", AuthToken = "" }),
+        new ServiceCollection().AddMetrics().BuildServiceProvider().GetRequiredService<IMeterFactory>(),
+        new StubMetricHelpers(),
+        writer,
+        new StubDescriptorWriter());
 
     [Fact]
     public void MarketTrade_MapsAndConverts()
@@ -138,6 +211,40 @@ public class ConvergeDbEventTests
         TreasuryCoinsAdded: 50,
         TreasuryCoinsRemoved: 60,
         Timestamp: new Timestamp(42));
+
+    private sealed class RecordingWriter : IConvergeDbWriter
+    {
+        public List<object> Emitted { get; } = [];
+        public List<object> Asserted { get; } = [];
+        public List<byte[]> Retracted { get; } = [];
+
+        public Task EmitAsync<T>(T evt) where T : struct, IConvergenceEntity<T>, IConvergeEvent<T>
+        {
+            Emitted.Add(evt);
+            return Task.CompletedTask;
+        }
+
+        public Task AssertAsync<T>(T entity, EntityMetadata? metadata) where T : struct, IConvergenceEntity<T>
+        {
+            Asserted.Add(entity);
+            return Task.CompletedTask;
+        }
+
+        public Task RetractAsync<T>(ReadOnlyMemory<byte> entityId, EntityMetadata? metadata) where T : struct, IConvergenceEntity<T>
+        {
+            Retracted.Add(entityId.ToArray());
+            return Task.CompletedTask;
+        }
+
+        public KindHandle<T> GetKind<T>() where T : struct, IConvergenceEntity<T> => null!;
+
+        public Task InitializeAsync(CancellationToken ct) => throw new NotSupportedException();
+        public Task FlushPendingAsync(CancellationToken ct) => throw new NotSupportedException();
+        public Task EpochAsync(Func<Task> body) => throw new NotSupportedException();
+        public Task BeginEpochAsync(CancellationToken ct) => throw new NotSupportedException();
+        public Task EndEpochAsync(CancellationToken ct) => throw new NotSupportedException();
+        public ConvergenceBatch Batch() => throw new NotSupportedException();
+    }
 
     private sealed class StubMetricHelpers : IMetricHelpers
     {

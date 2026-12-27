@@ -25,3 +25,10 @@ public partial struct ConvergeItemStack
     [Field(1)] public int Quantity { get; set; }
     [Field(2)] public bool IsCargo { get; set; }
 }
+
+[ConvergenceStruct]
+public partial struct ConvergeExperienceStack
+{
+    [Field(0)] public int SkillId { get; set; }
+    [Field(1)] public int Quantity { get; set; }
+}
