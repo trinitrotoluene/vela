@@ -451,6 +451,13 @@ public static class ConvergeDbConverters
             : throw new ArgumentException($"The timer of placeable {e.EntityId} has no end"),
     };
 
+    public static ConvergeSatiationState ToConverge(SpacetimeDB.Types.SatiationState e, string module) => new()
+    {
+        EntityId = EntityId.FromULong(e.EntityId),
+        Module = module,
+        Satiation = e.Satiation,
+    };
+
     private static ConvergeItemStack ToConverge(BitcraftItemStack s) => new()
     {
         ItemId = s.ItemId,

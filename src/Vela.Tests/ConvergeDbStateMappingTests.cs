@@ -240,6 +240,16 @@ public class ConvergeDbStateMappingTests
     }
 
     [Fact]
+    public void Satiation_IsKeyedByThePlayerAndKeepsFractions()
+    {
+        var converged = ConvergeDbConverters.ToConverge(new SatiationState { EntityId = 42, Satiation = 14.25f }, "bitcraft-live-3");
+
+        Assert.Equal(42UL, EntityId.ToULong(converged.EntityId));
+        Assert.Equal("bitcraft-live-3", converged.Module);
+        Assert.Equal(14.25f, converged.Satiation);
+    }
+
+    [Fact]
     public void Deployable_IsKeyedByItselfAndKeepsItsOwner()
     {
         // Keyed by the deployable, which is what its inventory's OwnerEntityId points at.

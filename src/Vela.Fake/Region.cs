@@ -54,6 +54,7 @@ public sealed class Region
     private readonly Table<ConvergePassiveCraft> _passiveCrafts = new();
     private readonly Table<ConvergeDroppedInventoryState> _piles = new();
     private readonly Table<ConvergeStaminaState> _stamina = new();
+    private readonly Table<ConvergeSatiationState> _satiation = new();
     private readonly Table<ConvergeExperienceGainEvent> _experienceGains = new();
     private readonly Table<ConvergeCraftStepEvent> _craftSteps = new();
     private readonly Table<ConvergeCraftFinishedEvent> _craftsFinished = new();
@@ -94,6 +95,7 @@ public sealed class Region
             _signedIn, _passiveCrafts, _piles, _stamina,
             _experienceGains, _craftSteps, _craftsFinished, _experience,
             _placeables, _growthTimers,
+            _satiation,
         ];
     }
 
@@ -637,6 +639,7 @@ public sealed class Region
                 await _stamina.PutAsync(w, key, row with { Stamina = stamina });
                 // Spent on gathering, in a skill of the player's own.
                 if (spend) await GainAsync(w, key, 2 + (int)(key % 12));
+                await HungerAsync(w, key);
                 break;
             }
             case < 62:
@@ -803,6 +806,20 @@ public sealed class Region
         ulong id = EntityId.ToULong(placeable.EntityId);
         await _placeables.PutAsync(w, id, placeable);
         if (timer is { } t) await _growthTimers.PutAsync(w, id, t);
+    }
+
+    // Now and then a player gets hungry, and then hungrier until they eat.
+    private async ValueTask HungerAsync(Writer w, ulong player)
+    {
+        bool hungry = _satiation.Contains(player);
+        if (_rng.Next(20) == 0 && hungry)
+            await _satiation.RemoveAsync(w, player);
+        else if (hungry || _rng.Next(20) == 0)
+            await _satiation.PutAsync(w, player, new ConvergeSatiationState
+            {
+                EntityId = EntityId.FromULong(player), Module = _module,
+                Satiation = hungry ? Math.Max(0, _satiation[player].Satiation - 0.5f) : 14.5f,
+            });
     }
 
     private async ValueTask GainAsync(Writer w, ulong player, int skill)

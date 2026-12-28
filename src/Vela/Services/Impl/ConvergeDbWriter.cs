@@ -159,6 +159,7 @@ public class ConvergeDbWriter : IConvergeDbWriter
         await RegisterKindAsync<ConvergeExperienceState>(ct);
         await RegisterKindAsync<ConvergePlaceableState>(ct);
         await RegisterKindAsync<ConvergePlaceableGrowthTimer>(ct);
+        await RegisterKindAsync<ConvergeSatiationState>(ct);
 
         _logger.LogInformation("Registered {Count} entity kinds with ConvergeDB", _kindHandles.Count);
     }

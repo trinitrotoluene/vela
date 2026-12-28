@@ -273,6 +273,8 @@ ON p.entity_id = s.entity_id
       // Each player's stamina: one row per player, signed in or not. A signed-in player's is rewritten
       // every second as it refills, and on every swing, craft step or attack.
       "SELECT * FROM stamina_state",
+      // Only the hungry: the game rewrites the row of every signed-in player about once a second.
+      "SELECT * FROM satiation_state WHERE satiation < 15.0",
       // Each player's experience by skill: one row per player, signed in or not, rewritten with every
       // crafting step and gathering swing. Each gain is also passed on as an event.
       "SELECT * FROM experience_state",

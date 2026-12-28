@@ -13,7 +13,8 @@ against a ConvergeDB without the game. It publishes made-up rows in Vela's contr
   then retracted later. Experience gained while a region restarts isn't sent, but is in the next
   gain's total;
 - placeables that really grow: a planted crop waits to be watered, a growing one and a find end when
-  their timer (10 to 180 seconds) does, a grown one waits to be collected, each stage a new row.
+  their timer (10 to 180 seconds) does, a grown one waits to be collected, each stage a new row;
+- `SatiationState` only for hungry players: a row comes, falls to 0 and goes when they eat.
 
 The rows hang together (inventories belong to players, buildings, deployables and dropped piles,
 buildings to claims, orders to stalls, equipment, presets, deployables and placeables to players) but carry no game

@@ -415,6 +415,7 @@ public class EventSubscriberService : IEventSubscriber
     RegisterExperienceGains(conn.Db.ExperienceState);
     RegisterStateTable(conn.Db.PlaceableState, ConvergeDbConverters.ToConverge);
     RegisterStateTable(conn.Db.PlaceableGrowthTimer, ConvergeDbConverters.ToConverge);
+    RegisterStateTable(conn.Db.SatiationState, ConvergeDbConverters.ToConverge);
 
     _logger.LogInformation("Done registering event handlers");
   }
