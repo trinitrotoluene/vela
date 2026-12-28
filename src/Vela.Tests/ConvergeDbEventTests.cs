@@ -85,13 +85,43 @@ public class ConvergeDbEventTests
     }
 
     // Calls the table's handlers as the SDK does when it applies a message.
-    private static void Fire(DbConnection conn, string invoke, Event<Reducer> evt, params object[] rows)
+    private static void Fire(DbConnection conn, string invoke, Event<Reducer> evt, params object[] rows) =>
+        Fire(conn, conn.Db.ExperienceState, invoke, evt, rows);
+
+    private static void Fire<TRow>(
+        DbConnection conn, RemoteTableHandle<EventContext, TRow> table, string invoke, Event<Reducer> evt, params object[] rows)
+        where TRow : class, SpacetimeDB.BSATN.IStructuralReadWrite, new()
     {
-        var method = typeof(RemoteTableHandle<EventContext, ExperienceState>)
+        var method = typeof(RemoteTableHandle<EventContext, TRow>)
             .GetMethod(invoke, BindingFlags.Instance | BindingFlags.NonPublic)
-            ?? typeof(RemoteTableHandleBase<EventContext, ExperienceState>)
+            ?? typeof(RemoteTableHandleBase<EventContext, TRow>)
                 .GetMethod(invoke, BindingFlags.Instance | BindingFlags.NonPublic);
-        method!.Invoke(conn.Db.ExperienceState, [new EventContext(conn, evt), .. rows]);
+        method!.Invoke(table, [new EventContext(conn, evt), .. rows]);
+    }
+
+    [Fact]
+    public void Placeable_AndItsTimer_ShareTheEntityId_AndGoWithTheRows()
+    {
+        var writer = new RecordingWriter();
+        var conn = new DbConnection();
+        Subscriber(writer).RegisterAllEventHandlers(conn);
+        var placeable = new PlaceableState(EntityId: 5, OwnerEntityId: 9, PlaceableId: 1202652289, DirectionIndex: 3);
+        var timer = new GrowthTimer(
+            ScheduledId: 77, ScheduledAt: new ScheduleAt.Time(new Timestamp(1_700_000_000_000_000)), EntityId: 5, GrowthRecipeId: 4);
+
+        Fire(conn, conn.Db.PlaceableState, "InvokeInsert", new Event<Reducer>.Transaction(), placeable);
+        Fire(conn, conn.Db.PlaceableGrowthTimer, "InvokeInsert", new Event<Reducer>.Transaction(), timer);
+
+        var state = (ConvergePlaceableState)writer.Asserted[0];
+        Assert.Equal(("test-0", 9UL, 1202652289), (state.Module, state.OwnerEntityId, state.PlaceableDescriptionId));
+        var ends = (ConvergePlaceableGrowthTimer)writer.Asserted[1];
+        Assert.Equal(("test-0", 1_700_000_000_000_000), (ends.Module, ends.EndsAtMicros));
+        Assert.Equal(EntityId.FromULong(5).ToArray(), state.EntityId.ToArray());
+        Assert.Equal(EntityId.FromULong(5).ToArray(), ends.EntityId.ToArray());
+
+        Fire(conn, conn.Db.PlaceableState, "InvokeDelete", new Event<Reducer>.Transaction(), placeable);
+        Fire(conn, conn.Db.PlaceableGrowthTimer, "InvokeDelete", new Event<Reducer>.Transaction(), timer);
+        Assert.Equal([EntityId.FromULong(5).ToArray(), EntityId.FromULong(5).ToArray()], writer.Retracted);
     }
 
     [Fact]

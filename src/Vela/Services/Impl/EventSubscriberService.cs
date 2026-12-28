@@ -38,7 +38,8 @@ public class EventSubscriberService : IEventSubscriber
   private ConvergenceBatch? _streamBatch;
   private int _streamBufferedRows;
   private long _streamTotalRows;
-  private Dictionary<Type, long> _streamTypeCounts = new();
+  // By the name vela_event_published has the type under.
+  private Dictionary<string, long> _streamTypeCounts = new();
   private Dictionary<Type, Dictionary<string, BitcraftEventBase>> _descriptorBuffer = new();
   private Stopwatch? _streamStopwatch;
   private const int FlushThresholdRows = 10_000;
@@ -63,7 +64,7 @@ public class EventSubscriberService : IEventSubscriber
 
     _eventCounter = metrics.CreateCounter<long>("vela_event_published");
     _snapshotEntityCounter = metrics.CreateCounter<long>("vela_snapshot_entities",
-      description: "Total entities loaded during snapshot operations");
+      description: "Entities loaded during snapshot operations, by type");
     _snapshotDuration = metrics.CreateHistogram<double>("vela_snapshot_duration_seconds",
       unit: "s", description: "Time taken to snapshot and populate base caches");
 
@@ -412,6 +413,8 @@ public class EventSubscriberService : IEventSubscriber
     RegisterEventTable(conn.Db.CraftCompletedEvent, ConvergeDbConverters.ToConverge);
     RegisterStateTable(conn.Db.ExperienceState, ConvergeDbConverters.ToConverge);
     RegisterExperienceGains(conn.Db.ExperienceState);
+    RegisterStateTable(conn.Db.PlaceableState, ConvergeDbConverters.ToConverge);
+    RegisterStateTable(conn.Db.PlaceableGrowthTimer, ConvergeDbConverters.ToConverge);
 
     _logger.LogInformation("Done registering event handlers");
   }
@@ -451,7 +454,7 @@ public class EventSubscriberService : IEventSubscriber
         {
           if (StreamingBatch() is not { } batch) return;
           batch.AssertAsync(kind, convert(row, module)).AsTask().GetAwaiter().GetResult();
-          CountStreamedRow(typeof(TState));
+          CountStreamedRow(TState.KindName);
           return;
         }
         CountEvent(TState.KindName, delete: false);
@@ -545,7 +548,7 @@ public class EventSubscriberService : IEventSubscriber
   {
     ConvergenceBatch? finalBatch;
     Dictionary<Type, Dictionary<string, BitcraftEventBase>> descriptors;
-    Dictionary<Type, long> typeCounts;
+    Dictionary<string, long> typeCounts;
     Stopwatch? sw;
     long totalRows;
     lock (_streamLock)
@@ -580,13 +583,14 @@ public class EventSubscriberService : IEventSubscriber
     }
 
     foreach (var kvp in descriptors)
-      typeCounts[kvp.Key] = kvp.Value.Count;
+      typeCounts[kvp.Key.Name] = kvp.Value.Count;
 
     var perTypeSummary = string.Join(", ",
-      typeCounts.OrderByDescending(kv => kv.Value).Select(kv => $"{kv.Key.Name}={kv.Value}"));
+      typeCounts.OrderByDescending(kv => kv.Value).Select(kv => $"{kv.Key}={kv.Value}"));
 
     var elapsed = sw?.Elapsed ?? TimeSpan.Zero;
-    _snapshotEntityCounter.Add(totalRows);
+    foreach (var (type, count) in typeCounts)
+      _snapshotEntityCounter.Add(count, new TagList { { "type", type } });
     _snapshotDuration.Record(elapsed.TotalSeconds);
     _logger.LogInformation("Snapshot complete: {Count} entities in {Elapsed:F2}s [{PerType}]",
       totalRows, elapsed.TotalSeconds, perTypeSummary);
@@ -617,7 +621,7 @@ public class EventSubscriberService : IEventSubscriber
 
     if (StreamingBatch() is not { } batch) return;
     dispatch(batch, mapped, module).GetAwaiter().GetResult();
-    CountStreamedRow(bufferKey);
+    CountStreamedRow(bufferKey.Name);
   }
 
   // The batch a snapshot's ConvergeDB rows go into, or null when no snapshot is being taken.
@@ -628,7 +632,7 @@ public class EventSubscriberService : IEventSubscriber
   }
 
   // Counts a row just asserted into the streaming batch, and sends the batch once it is full.
-  private void CountStreamedRow(Type type)
+  private void CountStreamedRow(string type)
   {
     ConvergenceBatch? batchToFlush = null;
     lock (_streamLock)

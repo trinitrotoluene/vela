@@ -433,6 +433,24 @@ public static class ConvergeDbConverters
         CraftCount = e.CraftCount,
     };
 
+    public static ConvergePlaceableState ToConverge(SpacetimeDB.Types.PlaceableState e, string module) => new()
+    {
+        EntityId = EntityId.FromULong(e.EntityId),
+        Module = module,
+        OwnerEntityId = e.OwnerEntityId,
+        PlaceableDescriptionId = e.PlaceableId,
+    };
+
+    // Keyed by the placeable it is for, not by the timer's own id.
+    public static ConvergePlaceableGrowthTimer ToConverge(SpacetimeDB.Types.GrowthTimer e, string module) => new()
+    {
+        EntityId = EntityId.FromULong(e.EntityId),
+        Module = module,
+        EndsAtMicros = e.ScheduledAt is SpacetimeDB.ScheduleAt.Time(var at)
+            ? at.MicrosecondsSinceUnixEpoch
+            : throw new ArgumentException($"The timer of placeable {e.EntityId} has no end"),
+    };
+
     private static ConvergeItemStack ToConverge(BitcraftItemStack s) => new()
     {
         ItemId = s.ItemId,

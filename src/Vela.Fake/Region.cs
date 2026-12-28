@@ -58,6 +58,10 @@ public sealed class Region
     private readonly Table<ConvergeCraftStepEvent> _craftSteps = new();
     private readonly Table<ConvergeCraftFinishedEvent> _craftsFinished = new();
     private readonly Table<ConvergeExperienceState> _experience = new();
+    private readonly Table<ConvergePlaceableState> _placeables = new();
+    private readonly Table<ConvergePlaceableGrowthTimer> _growthTimers = new();
+    // The placeables with a timer, by when it ends.
+    private readonly PriorityQueue<ulong, long> _growing = new();
     private readonly ITable[] _tables;
 
     // Players, claims and buildings are never removed, so other rows can point at them.
@@ -89,6 +93,7 @@ public sealed class Region
             _empireSettlements,
             _signedIn, _passiveCrafts, _piles, _stamina,
             _experienceGains, _craftSteps, _craftsFinished, _experience,
+            _placeables, _growthTimers,
         ];
     }
 
@@ -158,6 +163,7 @@ public sealed class Region
                 ct.ThrowIfCancellationRequested();
                 await ChangeAsync(writer);
             }
+            await GrowAsync(writer);
             await writer.FlushAsync();
 
             if (now >= nextReport)
@@ -349,6 +355,9 @@ public sealed class Region
         }
 
         for (int i = 0; i < s / 50; i++) NewPile(out _, out _);
+
+        // Every stage of ten crops, and finds.
+        for (int i = 0; i < s / 20; i++) NewPlaceable(Pick(_players), i % 10 * 10 + i % 4, out _);
     }
 
     private ConvergeLocationState Location(ulong id, int x, int z) =>
@@ -501,6 +510,31 @@ public sealed class Region
         };
         _passiveCrafts.Set(id, craft);
         return craft;
+    }
+
+    // The last digit of a placeable's description is its stage. A find and a growing crop have a timer; a
+    // planted crop waits for water and a grown one to be collected.
+    private const int Find = 0, Planted = 1, Growing = 2, Grown = 3;
+
+    private static long NowMicros() => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() * 1000;
+
+    private ConvergePlaceableState NewPlaceable(ulong owner, int description, out ConvergePlaceableGrowthTimer? timer)
+    {
+        ulong id = NewId();
+        var placeable = new ConvergePlaceableState
+        {
+            EntityId = EntityId.FromULong(id), Module = _module, OwnerEntityId = owner, PlaceableDescriptionId = description,
+        };
+        _placeables.Set(id, placeable);
+        timer = null;
+        if (description % 10 is not (Find or Growing)) return placeable;
+        timer = new ConvergePlaceableGrowthTimer
+        {
+            EntityId = EntityId.FromULong(id), Module = _module, EndsAtMicros = NowMicros() + _rng.Next(10, 180) * 1_000_000L,
+        };
+        _growthTimers.Set(id, timer.Value);
+        _growing.Enqueue(id, timer.Value.EndsAtMicros);
+        return placeable;
     }
 
     // While a gateway is down, some rows go and others appear: the next snapshot leaves the first
@@ -672,6 +706,17 @@ public sealed class Region
             case < 80:
                 await ChangeAuctionAsync(w);
                 break;
+            case < 82 when _placeables.TryPick(_rng, out key):
+            {
+                // A planted crop is watered and a grown one collected; now and then one is planted or a find turns up.
+                var placeable = _placeables[key];
+                int stage = placeable.PlaceableDescriptionId % 10;
+                if (stage is Planted) await NextStageAsync(w, key, Growing);
+                else if (stage is Grown) await NextStageAsync(w, key, null);
+                if (_placeables.Count < _o.Scale / 20)
+                    await PlaceAsync(w, Pick(_players), _rng.Next(10) * 10 + (_rng.Next(4) == 0 ? Find : Planted));
+                break;
+            }
             case < 84:
             {
                 ulong c = Pick(_claimIds);
@@ -728,6 +773,36 @@ public sealed class Region
                 break;
             }
         }
+    }
+
+    // Ends the timers that are due: a growing crop is grown, a find is gone.
+    private async ValueTask GrowAsync(Writer w)
+    {
+        while (_growing.TryPeek(out ulong key, out long endsAt) && endsAt <= NowMicros())
+        {
+            _growing.Dequeue();
+            if (!_placeables.Contains(key)) continue;
+            await NextStageAsync(w, key, _placeables[key].PlaceableDescriptionId % 10 == Growing ? Grown : null);
+        }
+    }
+
+    // As in the game, the next stage is a new entity, and the old one goes with its timer.
+    private async ValueTask NextStageAsync(Writer w, ulong key, int? stage)
+    {
+        // Drop both before publishing, so a failed write can't leave one without the other.
+        _placeables.Drop(key, out var old);
+        bool hadTimer = _growthTimers.Drop(key, out var timer);
+        await _placeables.RetractAsync(w, old);
+        if (hadTimer) await _growthTimers.RetractAsync(w, timer);
+        if (stage is { } next) await PlaceAsync(w, old.OwnerEntityId, old.PlaceableDescriptionId / 10 * 10 + next);
+    }
+
+    private async ValueTask PlaceAsync(Writer w, ulong owner, int description)
+    {
+        var placeable = NewPlaceable(owner, description, out var timer);
+        ulong id = EntityId.ToULong(placeable.EntityId);
+        await _placeables.PutAsync(w, id, placeable);
+        if (timer is { } t) await _growthTimers.PutAsync(w, id, t);
     }
 
     private async ValueTask GainAsync(Writer w, ulong player, int skill)
