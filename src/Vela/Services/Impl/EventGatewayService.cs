@@ -278,6 +278,10 @@ ON p.entity_id = s.entity_id
       "SELECT * FROM experience_state",
       // Passive crafts (kilns, looms): one row per craft, like progressive_action_state, read whole.
       "SELECT * FROM passive_craft_state",
+      // Crops, traps and finds: one row per placeable, and one per timer. Every row has a player as its
+      // owner (the game gives a find to whoever turned it up), so there are none to leave out here.
+      "SELECT * FROM placeable_state",
+      "SELECT * FROM placeable_growth_timer",
       // Event tables
       "SELECT * FROM market_trade_event",
       "SELECT * FROM barter_stall_inventory_event",
