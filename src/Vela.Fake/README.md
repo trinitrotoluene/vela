@@ -11,10 +11,12 @@ against a ConvergeDB without the game. It publishes made-up rows in Vela's contr
 - `MarketTradeEvent`, `BarterStallInventoryEvent`, `ExperienceGainEvent`, `CraftStepEvent` and
   `CraftFinishedEvent` asserted against the region's shared event entity, and chat messages asserted
   then retracted later. Experience gained while a region restarts isn't sent, but is in the next
-  gain's total.
+  gain's total;
+- placeables that really grow: a planted crop waits to be watered, a growing one and a find end when
+  their timer (10 to 180 seconds) does, a grown one waits to be collected, each stage a new row.
 
 The rows hang together (inventories belong to players, buildings, deployables and dropped piles,
-buildings to claims, orders to stalls, equipment, presets and deployables to players) but carry no game
+buildings to claims, orders to stalls, equipment, presets, deployables and placeables to players) but carry no game
 meaning. Fidelity is low on purpose: the point is volume and lifecycle (bootstrap, churn,
 reconnects), not realistic values.
 
