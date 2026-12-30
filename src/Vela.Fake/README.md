@@ -14,7 +14,10 @@ against a ConvergeDB without the game. It publishes made-up rows in Vela's contr
   gain's total;
 - placeables that really grow: a planted crop waits to be watered, a growing one and a find end when
   their timer (10 to 180 seconds) does, a grown one waits to be collected, each stage a new row;
-- `SatiationState` only for hungry players: a row comes, falls to 0 and goes when they eat.
+- `SatiationState` only for hungry players: a row comes, falls to 0 and goes when they eat;
+- `InventoryTransaction` for each change of an inventory, sent after the snapshot has ended, numbered from 1 in each
+  connection. Players' inventories gain by a gathering swing, or by loot that follows a kill's own event; the rows beside
+  the others are only those of piles. Crafts, trades and stalls change no inventory here.
 
 The rows hang together (inventories belong to players, buildings, deployables and dropped piles,
 buildings to claims, orders to stalls, equipment, presets, deployables and placeables to players) but carry no game

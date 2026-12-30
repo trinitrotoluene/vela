@@ -1,3 +1,27 @@
+diff --git a/src/SpacetimeDBClient.cs b/src/SpacetimeDBClient.cs
+index b726a15..9486636 100644
+--- a/src/SpacetimeDBClient.cs
++++ b/src/SpacetimeDBClient.cs
+@@ -147,6 +147,11 @@ namespace SpacetimeDB
+ 
+         internal event Action<Identity, string>? onConnect;
+ 
++        /// <summary>
++        /// Called once all row callbacks of a transaction have run, with when its message was received (UTC).
++        /// </summary>
++        public event Action<DateTime>? OnTransactionApplied;
++
+         /// <summary>
+         /// Called when an exception occurs when sending a message.
+         /// </summary>
+@@ -780,6 +785,7 @@ namespace SpacetimeDB
+                     {
+                         var legacyEventContext = ToEventContext(new Event<Reducer>.Transaction());
+                         ApplyUpdate(legacyEventContext, dbOps);
++                        OnTransactionApplied?.Invoke(timestamp);
+                         break;
+                     }
+                 case ServerMessage.ReducerResult(var reducerResult):
 diff --git a/src/Table.cs b/src/Table.cs
 index 063d45b..cbd5756 100644
 --- a/src/Table.cs

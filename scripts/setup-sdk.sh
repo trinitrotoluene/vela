@@ -12,7 +12,8 @@ git submodule update --init src/SpacetimeDB.ClientSDK
 
 cd "$SDK_DIR"
 git fetch --tags origin
-git checkout "$SDK_VERSION"
+# --force drops an earlier version of the patch.
+git checkout --force "$SDK_VERSION"
 
 echo "Applying cacheless patch..."
 git apply "$PATCH_FILE"

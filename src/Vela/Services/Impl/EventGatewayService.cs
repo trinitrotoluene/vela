@@ -97,7 +97,7 @@ public class EventGatewayService : BackgroundService
     _subscriber.BeginStreamingSnapshot();
 
     var nowUnixSeconds = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-    var queries = BuildSubscriptionQueries(nowUnixSeconds);
+    var queries = BuildSubscriptionQueries(nowUnixSeconds, _options.Value.InventoryTransactions);
 
     _logger.LogInformation("Subscribing to {Total} queries, one at a time", queries.Length);
     SubscribeNext(conn, queries, 0, cancellationToken);
@@ -150,6 +150,8 @@ public class EventGatewayService : BackgroundService
       _logger.LogInformation("All subscriptions applied - finalizing streaming snapshot");
       await _subscriber.EndStreamingSnapshotAsync();
       await _convergeWriter.EndEpochAsync(cancellationToken);
+      // Not for a connection lost meanwhile: the next one has its own load to wait for.
+      if (conn.IsActive) _subscriber.BeginInventoryTransactions();
       _logger.LogInformation("Epoch complete - ConvergeDB and PostgreSQL populated");
       _ = Task.Run(() => HeartbeatAsync(conn, cancellationToken), cancellationToken);
     }
@@ -175,7 +177,17 @@ public class EventGatewayService : BackgroundService
   internal const string TownHallLocationsQuery =
     "SELECT ls.* FROM claim_state cs JOIN location_state ls ON ls.entity_id = cs.owner_building_entity_id";
 
-  internal static string[] BuildSubscriptionQueries(long nowUnixSeconds)
+  // Read only for InventoryTransaction. The other tables it names are read anyway.
+  private static readonly string[] InventoryTransactionQueries =
+  [
+    // One row per building site being levelled, updated with every dig.
+    "SELECT * FROM terraform_progress_state",
+    // Event tables: a row per gathering swing, and one per kill.
+    "SELECT * FROM extract_event",
+    "SELECT * FROM enemy_despawn_event",
+  ];
+
+  internal static string[] BuildSubscriptionQueries(long nowUnixSeconds, bool inventoryTransactions)
   {
     return [
       "SELECT * FROM item_desc",
@@ -289,6 +301,7 @@ ON p.entity_id = s.entity_id
       "SELECT * FROM barter_stall_inventory_event",
       "SELECT * FROM craft_event",
       "SELECT * FROM craft_completed_event",
+      .. inventoryTransactions ? InventoryTransactionQueries : [],
     ];
   }
 

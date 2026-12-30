@@ -18,6 +18,8 @@ public class EventSubscriberService : IEventSubscriber
   private readonly Counter<long> _eventCounter;
   private readonly Counter<long> _snapshotEntityCounter;
   private readonly Histogram<double> _snapshotDuration;
+  private readonly Counter<long> _transactionTruncatedCounter;
+  private readonly Histogram<double> _transactionDelay;
   private readonly ILogger<EventGatewayService> _logger;
   private readonly IConvergeDbWriter _convergeWriter;
   private readonly IDescriptorDbWriter _descriptorWriter;
@@ -44,6 +46,9 @@ public class EventSubscriberService : IEventSubscriber
   private Stopwatch? _streamStopwatch;
   private const int FlushThresholdRows = 10_000;
 
+  // The current connection's. Null when they aren't sent.
+  private InventoryTransactions? _inventoryTransactions;
+
   public EventSubscriberService(
     ILogger<EventGatewayService> logger,
     IOptions<BitcraftServiceOptions> options,
@@ -67,6 +72,14 @@ public class EventSubscriberService : IEventSubscriber
       description: "Entities loaded during snapshot operations, by type");
     _snapshotDuration = metrics.CreateHistogram<double>("vela_snapshot_duration_seconds",
       unit: "s", description: "Time taken to snapshot and populate base caches");
+    _transactionTruncatedCounter = metrics.CreateCounter<long>("vela_inventory_transaction_truncated",
+      description: "Inventory transactions sent incomplete");
+    _transactionDelay = metrics.CreateHistogram<double>("vela_inventory_transaction_delay_seconds",
+      unit: "s", description: "Time from receiving a transaction to buffering its event, which the same tick flushes",
+      advice: new InstrumentAdvice<double>
+      {
+        HistogramBucketBoundaries = [0.001, 0.0025, 0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 5],
+      });
 
     _assertDispatchers = BuildAssertDispatchers();
     _retractDispatchers = BuildRetractDispatchers();
@@ -416,6 +429,8 @@ public class EventSubscriberService : IEventSubscriber
     RegisterStateTable(conn.Db.PlaceableState, ConvergeDbConverters.ToConverge);
     RegisterStateTable(conn.Db.PlaceableGrowthTimer, ConvergeDbConverters.ToConverge);
     RegisterStateTable(conn.Db.SatiationState, ConvergeDbConverters.ToConverge);
+    if (_options.Value.InventoryTransactions)
+      _inventoryTransactions = new(conn, _options.Value.Module, EmitInventoryTransaction, _logger);
 
     _logger.LogInformation("Done registering event handlers");
   }
@@ -511,6 +526,16 @@ public class EventSubscriberService : IEventSubscriber
         }
       }
     };
+  }
+
+  public void BeginInventoryTransactions() => _inventoryTransactions?.Begin();
+
+  private void EmitInventoryTransaction(ConvergeInventoryTransaction transaction)
+  {
+    Emit(transaction, (t, _) => t, transaction.Module);
+    if (transaction.Truncated) _transactionTruncatedCounter.Add(1);
+    var receivedAt = DateTime.UnixEpoch.AddMicroseconds(transaction.ReceivedAtMicros);
+    _transactionDelay.Record((DateTime.UtcNow - receivedAt).TotalSeconds);
   }
 
   private void Emit<TRow, TEvent>(TRow row, Func<TRow, string, TEvent> convert, string module)

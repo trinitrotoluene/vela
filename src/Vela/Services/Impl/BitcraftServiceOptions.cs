@@ -12,4 +12,6 @@ public class BitcraftServiceOptions
   public required string Module { get; set; }
 
   public string? HeartbeatUrl { get; set; }
+
+  public bool InventoryTransactions { get; set; }
 }

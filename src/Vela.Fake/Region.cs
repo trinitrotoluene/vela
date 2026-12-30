@@ -61,6 +61,10 @@ public sealed class Region
     private readonly Table<ConvergeExperienceState> _experience = new();
     private readonly Table<ConvergePlaceableState> _placeables = new();
     private readonly Table<ConvergePlaceableGrowthTimer> _growthTimers = new();
+    private readonly Table<ConvergeInventoryTransaction> _transactions = new();
+    // The run of transactions: a new one with each connection.
+    private long _runStartedAt;
+    private ulong _sequence;
     // The placeables with a timer, by when it ends.
     private readonly PriorityQueue<ulong, long> _growing = new();
     private readonly ITable[] _tables;
@@ -96,6 +100,7 @@ public sealed class Region
             _experienceGains, _craftSteps, _craftsFinished, _experience,
             _placeables, _growthTimers,
             _satiation,
+            _transactions,
         ];
     }
 
@@ -143,6 +148,8 @@ public sealed class Region
         foreach (var table in _tables) await table.AssertAllAsync(writer);
         await writer.FlushAsync();
         await writer.Client.EpochEndAsync(ct);
+        _runStartedAt = NowMicros();
+        _sequence = 0;
         Log($"snapshot published in {sw.ElapsedMilliseconds} ms: {Summary()}");
     }
 
@@ -596,16 +603,32 @@ public sealed class Region
         switch (roll)
         {
             case < 40 when _inventories.TryPick(_rng, out key):
-                await _inventories.PutAsync(w, key, _inventories[key] with { Pockets = Pockets() });
+            {
+                // A player's mostly change by gathering, now and then by the loot of a kill, which has no row beside it.
+                var before = _inventories[key];
+                ulong player = before.PlayerOwnerEntityId;
+                var after = before with { Pockets = player == 0 ? Pockets() : Gathered(before.Pockets) };
+                await _inventories.PutAsync(w, key, after);
+                bool kill = _rng.Next(10) == 0;
+                if (player != 0 && kill)
+                    await TransactionAsync(w, [], new ConvergeTouchedRow { Table = "enemy_despawn_event", Op = 3, Id = NewId(), Number = _rng.Next(2, 54) });
+                await TransactionAsync(w, [(before, after)], player == 0 || kill ? []
+                    : [new ConvergeTouchedRow { Table = "extract_event", Op = 3, Id = player, OtherId = NewId(), Number = _rng.Next(1, 50) }]);
                 break;
+            }
             // A pile's inventory goes only with the pile, below.
             case < 52 when _inventories.Count >= _inventoryTarget && _inventories.TryPick(_rng, out key) && !_piles.Contains(key):
+            {
+                var gone = _inventories[key];
                 await _inventories.RemoveAsync(w, key);
+                await TransactionAsync(w, [(gone, null)]);
                 break;
+            }
             case < 52:
             {
                 var inv = NewInventory(out key);
                 await _inventories.PutAsync(w, key, inv);
+                await TransactionAsync(w, [(null, inv)]);
                 break;
             }
             case < 54 when _piles.TryPick(_rng, out key):
@@ -626,6 +649,8 @@ public sealed class Region
                     var next = NewPile(out var id, out var inv);
                     await _piles.PutAsync(w, id, next);
                     await _inventories.PutAsync(w, id, inv);
+                    await TransactionAsync(w, [(taken, null)], PileRow(key, pile, 2));
+                    await TransactionAsync(w, [(null, inv)], PileRow(id, next, 0));
                 }
                 break;
             }
@@ -776,6 +801,55 @@ public sealed class Region
                 break;
             }
         }
+    }
+
+    // One more of what is in some pocket, or a first item for an empty inventory.
+    private ConvergeInventoryPocket[] Gathered(ConvergeInventoryPocket[] pockets)
+    {
+        pockets = [.. pockets];
+        int at = Math.Max(0, Array.FindIndex(pockets, _rng.Next(pockets.Length), p => p.ItemType != 0));
+        if (pockets[at].ItemType == 0) pockets[at] = new ConvergeInventoryPocket { ItemId = (ulong)_rng.Next(1, 3_000), ItemType = 1 };
+        pockets[at].Quantity += _rng.Next(1, 4);
+        return pockets;
+    }
+
+    private static ConvergeTouchedRow PileRow(ulong id, ConvergeDroppedInventoryState pile, byte op) =>
+        new() { Table = "dropped_inventory_state", Op = op, Id = id, OtherId = pile.OwnerEntityId };
+
+    // What changed in the inventories, each before and after, as one game transaction. As in Vela, only those whose items
+    // changed are named, and nothing is sent for none of them and no rows.
+    private async ValueTask TransactionAsync(
+        Writer w, (ConvergeInventoryState? Before, ConvergeInventoryState? After)[] changes, params ConvergeTouchedRow[] rows)
+    {
+        var inventories = new List<ConvergeTouchedInventory>();
+        var items = new List<ConvergeItemChange>();
+        foreach (var (before, after) in changes)
+        {
+            var row = (after ?? before)!.Value;
+            var lines = (before?.Pockets ?? []).Select(p => (Pocket: p, Change: -(long)p.Quantity))
+                .Concat((after?.Pockets ?? []).Select(p => (Pocket: p, Change: (long)p.Quantity)))
+                .Where(l => l.Pocket.ItemType != 0)
+                .GroupBy(l => (l.Pocket.ItemId, IsCargo: l.Pocket.ItemType == 2))
+                .Select(g => new ConvergeItemChange
+                {
+                    Inventory = inventories.Count, ItemId = (int)g.Key.ItemId, IsCargo = g.Key.IsCargo, Change = g.Sum(l => l.Change),
+                })
+                .Where(i => i.Change != 0)
+                .ToArray();
+            if (lines.Length == 0) continue;
+            items.AddRange(lines);
+            inventories.Add(new ConvergeTouchedInventory
+            {
+                Id = EntityId.ToULong(row.EntityId), OwnerId = row.OwnerEntityId, PlayerOwnerId = row.PlayerOwnerEntityId,
+                Index = row.InventoryIndex, Op = (byte)(before is null ? 0 : after is null ? 2 : 1),
+            });
+        }
+        if (inventories.Count == 0 && rows.Length == 0) return;
+        await _transactions.EmitAsync(w, new ConvergeInventoryTransaction
+        {
+            Module = _module, RunStartedAtMicros = _runStartedAt, Sequence = ++_sequence, ReceivedAtMicros = NowMicros(),
+            Inventories = [.. inventories], Items = [.. items], Rows = rows,
+        }.WithEntityId(_eventEntityId));
     }
 
     // Ends the timers that are due: a growing crop is grown, a find is gone.
