@@ -46,7 +46,7 @@ public class EventSubscriberService : IEventSubscriber
   private Stopwatch? _streamStopwatch;
   private const int FlushThresholdRows = 10_000;
 
-  // The current connection's. Null when they aren't sent.
+  // The current connection's.
   private InventoryTransactions? _inventoryTransactions;
 
   public EventSubscriberService(
@@ -429,8 +429,7 @@ public class EventSubscriberService : IEventSubscriber
     RegisterStateTable(conn.Db.PlaceableState, ConvergeDbConverters.ToConverge);
     RegisterStateTable(conn.Db.PlaceableGrowthTimer, ConvergeDbConverters.ToConverge);
     RegisterStateTable(conn.Db.SatiationState, ConvergeDbConverters.ToConverge);
-    if (_options.Value.InventoryTransactions)
-      _inventoryTransactions = new(conn, _options.Value.Module, EmitInventoryTransaction, _logger);
+    _inventoryTransactions = new(conn, _options.Value.Module, EmitInventoryTransaction, _logger);
 
     _logger.LogInformation("Done registering event handlers");
   }
