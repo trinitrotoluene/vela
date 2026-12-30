@@ -13,7 +13,6 @@ prefix (`VELA_Bitcraft__<Option>`).
 | --- | --- | --- |
 | `Uri`, `Module`, `AuthToken` | (required) | The SpacetimeDB server and module (one game region) to subscribe to. |
 | `HeartbeatUrl` | unset | Pinged every heartbeat once the snapshot is complete. |
-| `InventoryTransactions` | `false` | Send an `InventoryTransaction` event for each game transaction that changed an inventory, and subscribe to the three tables only it needs. |
 
 ## Exporting schema
 
