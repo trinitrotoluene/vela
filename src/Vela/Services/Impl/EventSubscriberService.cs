@@ -18,7 +18,6 @@ public class EventSubscriberService : IEventSubscriber
   private readonly Counter<long> _eventCounter;
   private readonly Counter<long> _snapshotEntityCounter;
   private readonly Histogram<double> _snapshotDuration;
-  private readonly Counter<long> _transactionItemCounter;
   private readonly Counter<long> _transactionTruncatedCounter;
   private readonly Histogram<double> _transactionDelay;
   private readonly ILogger<EventGatewayService> _logger;
@@ -73,8 +72,6 @@ public class EventSubscriberService : IEventSubscriber
       description: "Entities loaded during snapshot operations, by type");
     _snapshotDuration = metrics.CreateHistogram<double>("vela_snapshot_duration_seconds",
       unit: "s", description: "Time taken to snapshot and populate base caches");
-    _transactionItemCounter = metrics.CreateCounter<long>("vela_inventory_transaction_items",
-      description: "Item changes sent in inventory transactions");
     _transactionTruncatedCounter = metrics.CreateCounter<long>("vela_inventory_transaction_truncated",
       description: "Inventory transactions sent incomplete");
     _transactionDelay = metrics.CreateHistogram<double>("vela_inventory_transaction_delay_seconds",
@@ -536,7 +533,6 @@ public class EventSubscriberService : IEventSubscriber
   private void EmitInventoryTransaction(ConvergeInventoryTransaction transaction)
   {
     Emit(transaction, (t, _) => t, transaction.Module);
-    _transactionItemCounter.Add(transaction.Items.Length);
     if (transaction.Truncated) _transactionTruncatedCounter.Add(1);
     var receivedAt = DateTime.UnixEpoch.AddMicroseconds(transaction.ReceivedAtMicros);
     _transactionDelay.Record((DateTime.UtcNow - receivedAt).TotalSeconds);

@@ -120,6 +120,42 @@ public class InventoryTransactionTests
     }
 
     [Fact]
+    public void PastTheCapOfRows_TheSignalStays()
+    {
+        Start();
+        var buildings = Enumerable.Range(1, ConvergeInventoryTransaction.MaxRows + 1)
+            .Select(i => new BuildingState { EntityId = (ulong)i }).ToArray();
+
+        Tick([[Rows("building_state", buildings), Events("market_trade_event", new MarketTradeEvent { ListingEntityId = 5, BuyerEntityId = 9 })]]);
+
+        var t = Assert.Single(_sent);
+        Assert.Equal((true, ConvergeInventoryTransaction.MaxRows), (t.Truncated, t.Rows.Length));
+        Assert.Contains(t.Rows, r => (r.Table, r.Id, r.OtherId) == ("market_trade_event", 5, 9));
+    }
+
+    [Fact]
+    public void AListing_SaysWhetherItsNumberIsCargo()
+    {
+        Start();
+
+        Tick([[
+            Rows("inventory_state", [Inventory(1, owner: 9, (10, 1, true))]),
+            Rows("closed_listing_state", [
+                new ClosedListingState { EntityId = 1, ItemStack = new(10, 1, ItemType.Cargo, null) },
+                new ClosedListingState { EntityId = 2, ItemStack = new(10, 1, ItemType.Item, null) },
+            ]),
+            Rows("sell_order_state", [
+                new AuctionListingState { EntityId = 3, ItemId = 10, ItemType = (int)ItemType.Cargo },
+                new AuctionListingState { EntityId = 4, ItemId = 10, ItemType = (int)ItemType.Item },
+            ]),
+        ]]);
+
+        Assert.Equal(
+            [(1UL, 10, true), (2UL, 10, false), (3UL, 10, true), (4UL, 10, false)],
+            Assert.Single(_sent).Rows.Select(r => (r.Id, r.Number, r.IsCargo)).Order());
+    }
+
+    [Fact]
     public void AnEventThatCannotBeSent_LeavesAGap()
     {
         Start();

@@ -66,8 +66,8 @@ public partial struct ConvergeItemChange
 // passive_craft_state           craft      owner    recipe
 // dropped_inventory_state       pile       owner
 // market_trade_event (signal)   listing    buyer
-// closed_listing_state          listing    owner    item
-// sell_order_state              listing    owner    item
+// closed_listing_state          listing    owner    item (see IsCargo)
+// sell_order_state              listing    owner    item (see IsCargo)
 // barter_stall_inventory_event  stall      player
 // equipment_state               player
 // equipment_preset_state        preset     player
@@ -83,4 +83,6 @@ public partial struct ConvergeTouchedRow
     [Field(2)] public ulong Id { get; set; }
     [Field(3)] public ulong OtherId { get; set; }
     [Field(4)] public int Number { get; set; }
+    // Whether Number is a cargo's id, not an item's: the two overlap. False for tables whose Number is no item.
+    [Field(5)] public bool IsCargo { get; set; }
 }

@@ -41,22 +41,22 @@ internal sealed class InventoryTransactions
     db.InventoryState.OnUpdate += (ctx, before, row) => AddInventory(ctx, Updated, row, before.Pockets, row.Pockets);
     db.InventoryState.OnDelete += (ctx, row) => AddInventory(ctx, Deleted, row, row.Pockets, NoPockets);
 
-    // What Id, OtherId and Number are for each table. ConvergeTouchedRow tells readers: keep the two alike.
-    WatchEvents(db.ExtractEvent, r => (r.ActorEntityId, r.TargetEntityId, r.Damage));
-    WatchEvents(db.EnemyDespawnEvent, r => (r.EntityId, 0, (int)r.EnemyType), signal: true);
-    Watch(db.TerraformProgressState, r => (r.EntityId, 0, r.Progress));
-    Watch(db.ProgressiveActionState, r => (r.EntityId, r.OwnerEntityId, r.RecipeId));
-    Watch(db.PassiveCraftState, r => (r.EntityId, r.OwnerEntityId, r.RecipeId));
-    Watch(db.DroppedInventoryState, r => (r.EntityId, r.OwnerEntityId, 0));
-    WatchEvents(db.MarketTradeEvent, r => (r.ListingEntityId, r.BuyerEntityId, 0), signal: true);
-    Watch(db.ClosedListingState, r => (r.EntityId, r.OwnerEntityId, r.ItemStack.ItemId));
-    Watch(db.SellOrderState, r => (r.EntityId, r.OwnerEntityId, r.ItemId));
-    WatchEvents(db.BarterStallInventoryEvent, r => (r.ShopEntityId, r.ActorEntityId, 0));
-    Watch(db.EquipmentState, r => (r.EntityId, 0, 0));
-    Watch(db.EquipmentPresetState, r => (r.EntityId, r.PlayerEntityId, 0));
-    Watch(db.PlaceableState, r => (r.EntityId, r.OwnerEntityId, 0));
-    Watch(db.BuildingState, r => (r.EntityId, 0, 0));
-    Watch(db.ClaimLocalState, r => (r.EntityId, 0, 0));
+    // What the fields are for each table. ConvergeTouchedRow tells readers: keep the two alike.
+    WatchEvents(db.ExtractEvent, r => new() { Id = r.ActorEntityId, OtherId = r.TargetEntityId, Number = r.Damage });
+    WatchEvents(db.EnemyDespawnEvent, r => new() { Id = r.EntityId, Number = (int)r.EnemyType }, signal: true);
+    Watch(db.TerraformProgressState, r => new() { Id = r.EntityId, Number = r.Progress });
+    Watch(db.ProgressiveActionState, r => new() { Id = r.EntityId, OtherId = r.OwnerEntityId, Number = r.RecipeId });
+    Watch(db.PassiveCraftState, r => new() { Id = r.EntityId, OtherId = r.OwnerEntityId, Number = r.RecipeId });
+    Watch(db.DroppedInventoryState, r => new() { Id = r.EntityId, OtherId = r.OwnerEntityId });
+    WatchEvents(db.MarketTradeEvent, r => new() { Id = r.ListingEntityId, OtherId = r.BuyerEntityId }, signal: true);
+    Watch(db.ClosedListingState, r => new() { Id = r.EntityId, OtherId = r.OwnerEntityId, Number = r.ItemStack.ItemId, IsCargo = r.ItemStack.ItemType == ItemType.Cargo });
+    Watch(db.SellOrderState, r => new() { Id = r.EntityId, OtherId = r.OwnerEntityId, Number = r.ItemId, IsCargo = r.ItemType == (int)ItemType.Cargo });
+    WatchEvents(db.BarterStallInventoryEvent, r => new() { Id = r.ShopEntityId, OtherId = r.ActorEntityId });
+    Watch(db.EquipmentState, r => new() { Id = r.EntityId });
+    Watch(db.EquipmentPresetState, r => new() { Id = r.EntityId, OtherId = r.PlayerEntityId });
+    Watch(db.PlaceableState, r => new() { Id = r.EntityId, OtherId = r.OwnerEntityId });
+    Watch(db.BuildingState, r => new() { Id = r.EntityId });
+    Watch(db.ClaimLocalState, r => new() { Id = r.EntityId });
 
     conn.OnTransactionApplied += End;
   }
@@ -65,35 +65,37 @@ internal sealed class InventoryTransactions
   // queries are still being applied.
   public void Begin() => Volatile.Write(ref _begunAtMicros, Micros(DateTime.UtcNow));
 
-  private void Watch<TRow>(RemoteTableHandle<EventContext, TRow> table, Func<TRow, (ulong Id, ulong OtherId, int Number)> ids)
+  private void Watch<TRow>(RemoteTableHandle<EventContext, TRow> table, Func<TRow, ConvergeTouchedRow> convert)
     where TRow : class, SpacetimeDB.BSATN.IStructuralReadWrite, new()
   {
     var name = table.RemoteTableName;
-    table.OnInsert += (ctx, row) => AddRow(ctx, name, Inserted, row, ids);
-    table.OnUpdate += (ctx, _, row) => AddRow(ctx, name, Updated, row, ids);
-    table.OnDelete += (ctx, row) => AddRow(ctx, name, Deleted, row, ids);
+    table.OnInsert += (ctx, row) => AddRow(ctx, name, Inserted, row, convert);
+    table.OnUpdate += (ctx, _, row) => AddRow(ctx, name, Updated, row, convert);
+    table.OnDelete += (ctx, row) => AddRow(ctx, name, Deleted, row, convert);
   }
 
   // A signal is sent even when no inventory changed.
   private void WatchEvents<TRow>(
-    RemoteEventTableHandle<EventContext, TRow> table, Func<TRow, (ulong Id, ulong OtherId, int Number)> ids, bool signal = false)
+    RemoteEventTableHandle<EventContext, TRow> table, Func<TRow, ConvergeTouchedRow> convert, bool signal = false)
     where TRow : class, SpacetimeDB.BSATN.IStructuralReadWrite, new()
   {
     var name = table.RemoteTableName;
-    table.OnInsert += (ctx, row) => AddRow(ctx, name, Event, row, ids, signal);
+    table.OnInsert += (ctx, row) => AddRow(ctx, name, Event, row, convert, signal);
   }
 
   private bool Gathers(EventContext ctx) => _runStartedAtMicros != 0 && ctx.Event is Event<Reducer>.Transaction;
 
   private void AddRow<TRow>(
-    EventContext ctx, string table, byte op, TRow row, Func<TRow, (ulong Id, ulong OtherId, int Number)> ids, bool signal = false)
+    EventContext ctx, string table, byte op, TRow row, Func<TRow, ConvergeTouchedRow> convert, bool signal = false)
   {
     if (!Gathers(ctx)) return;
     try
     {
       _signal |= signal;
-      var (id, otherId, number) = ids(row);
-      _rows.Add(new() { Table = table, Op = op, Id = id, OtherId = otherId, Number = number });
+      var touched = convert(row) with { Table = table, Op = op };
+      // Signals go first, so that a cap doesn't leave them out.
+      if (signal) _rows.Insert(0, touched);
+      else _rows.Add(touched);
     }
     catch (Exception ex)
     {
