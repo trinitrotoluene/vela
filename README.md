@@ -13,6 +13,7 @@ prefix (`VELA_Bitcraft__<Option>`).
 | --- | --- | --- |
 | `Uri`, `Module`, `AuthToken` | (required) | The SpacetimeDB server and module (one game region) to subscribe to. |
 | `HeartbeatUrl` | unset | Pinged every heartbeat once the snapshot is complete. |
+| `InventoryTransactions` | `false` | Send an `InventoryTransaction` event for each game transaction that changed an inventory, and subscribe to the three tables only it needs. |
 
 ## Exporting schema
 
@@ -33,7 +34,7 @@ as soon as the new module is live, regenerate, check that the mapping code still
 tests pass, and ship the result:
 
 ```sh
-scripts/setup-sdk.sh              # once per checkout: the SDK submodule, with its cacheless patch
+scripts/setup-sdk.sh              # once per checkout, and when the patch changes: the SDK submodule, with its patch
 scripts/regenerate-bindings.sh    # idc-7 by default; pass another module to use it instead
 ```
 
@@ -58,4 +59,5 @@ code that has to follow the schema change; fix it in the same commit as the rege
    for tables and types the module no longer has.
 
 The SDK's cacheless patch (`patches/spacetimedb-cacheless.patch`) changes only the SDK, not the
-generated code, so the bindings stay plain CLI output.
+generated code, so the bindings stay plain CLI output. It also adds `OnTransactionApplied`, called when
+all of a transaction's row callbacks have run.
